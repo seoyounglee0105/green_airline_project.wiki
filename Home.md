@@ -1,5 +1,4 @@
-Welcome to the green_airline_project wiki!
-![logo](https://user-images.githubusercontent.com/124985978/235605573-8e9883a8-5f1b-4e1f-b517-cb1a87a283bc.png)
+
 
 <details>
 <summary> 👉🏻 Contents  </summary>
