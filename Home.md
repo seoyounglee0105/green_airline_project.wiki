@@ -8,7 +8,7 @@ Welcome to the green_airline_project wiki!
 - [🎮 기술 스택]
   - [✨ Front-End]
   - [💻 Back-End]
-  - [🫡 협업툴]
+  - [ 협업툴]
 - [🚀 서비스 소개]
 - [🚀 주요기능]
   - [회원 정보와 관련된 전반적인 CRUD]
@@ -28,12 +28,12 @@ Welcome to the green_airline_project wiki!
 - *모든 팀원이 풀스택으로 개발에 참여했으며, 주 포지션은 아래와 같습니다.*
 <br>
 
-|   Name   | 김현우 | 전대영 | 이치승 | 김미정 | 강민정 |
-| :------: | --- | --- | --- | --- | --- |
-| Profile  | ![김현우](https://user-images.githubusercontent.com/124985978/235606009-bea5abaf-c900-4092-9687-03930e111394.jpg) |![전대영](https://user-images.githubusercontent.com/124985978/235606071-17540786-c7f3-4646-954e-b747edf0f8a9.png) |![이치승](https://user-images.githubusercontent.com/124985978/235606141-63d3c857-b6b1-4156-9c1c-b61774f25d3f.png) |![김미정](https://user-images.githubusercontent.com/124985978/235606169-c42c8b1a-2eb0-46ae-a886-8a4248d4ae52.jpg) |![강민정](https://user-images.githubusercontent.com/124985978/235606203-c0c77adb-8df0-4faa-bb87-29e5b9bfd1a8.jpg) |
+|   Name   | 이서영 | 강민정 | 이치승 | 정다운 
+| :------: | --- | --- | --- | --- |
+| Profile  | ![이서영](https://user-images.githubusercontent.com/124985978/235606009-bea5abaf-c900-4092-9687-03930e111394.jpg) |![강민정](https://user-images.githubusercontent.com/124985978/235606071-17540786-c7f3-4646-954e-b747edf0f8a9.png) |![이치승](https://user-images.githubusercontent.com/124985978/235606141-63d3c857-b6b1-4156-9c1c-b61774f25d3f.png) |![정다운](https://user-images.githubusercontent.com/124985978/235606169-c42c8b1a-2eb0-46ae-a886-8a4248d4ae52.jpg) |
 | Position | 팀장 & Backend & UI | Backend & UI | Backend & UI | Backend & UI | Backend & UI |
 
-- 프로젝트 기간: 2023년 4월 21일 ~ 2023년 5월 3일
+- 프로젝트 기간: 2023년 5월 23일 ~ 2023년 6월 7일
 - 소개 및 시연 영상: https://user-images.githubusercontent.com/124985978/235829350-0fa7a132-8b19-4d15-82c6-196bfd91407b.mp4
 
 
