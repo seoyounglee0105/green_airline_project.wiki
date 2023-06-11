@@ -10,11 +10,10 @@
   - [ 협업툴]
 - [🚀 서비스 소개]
 - [🚀 주요기능]
-  - [회원 정보와 관련된 전반적인 CRUD]
-  - [관리자 전용 페이지와 공지사항 및 FAQ]
-  - [상품 구매 및 장바구니]
-  - [Paging 처리]
-  - [검색 기능]
+  - [항공권 예매 및 환불]
+  - [마일리지 샵 구매 및 환불]
+  - [외부 API를 활용한 로그인, 결제 기능]
+  - [네이버 이메일 SMTP 프로토콜을 활용한 기프티콘 발송]
 - [🚀 프로젝트 합성 이미지]
 
 </details>
@@ -29,11 +28,10 @@
 
 |   Name   | 이서영 | 강민정 | 이치승 | 정다운 
 | :------: | --- | --- | --- | --- |
-| Profile  | ![이서영](https://user-images.githubusercontent.com/124985978/235606009-bea5abaf-c900-4092-9687-03930e111394.jpg) |![강민정](https://user-images.githubusercontent.com/124985978/235606071-17540786-c7f3-4646-954e-b747edf0f8a9.png) |![이치승](https://user-images.githubusercontent.com/124985978/235606141-63d3c857-b6b1-4156-9c1c-b61774f25d3f.png) |![정다운](https://user-images.githubusercontent.com/124985978/235606169-c42c8b1a-2eb0-46ae-a886-8a4248d4ae52.jpg) |
-| Position | 팀장 & Backend & UI | Backend & UI | Backend & UI | Backend & UI | Backend & UI |
+| Position | 팀장 & 예약기능 | 여행준비관련기능 | 여행일지 관련 기능 | 마일리지 관련 기능 | Backend & UI |
 
-- 프로젝트 기간: 2023년 5월 23일 ~ 2023년 6월 7일
-- 소개 및 시연 영상: https://user-images.githubusercontent.com/124985978/235829350-0fa7a132-8b19-4d15-82c6-196bfd91407b.mp4
+- 프로젝트 기간: 2023년 5월 15일 ~ 2023년 6월 7일
+- 소개 및 시연 영상: 
 
 
 
@@ -51,9 +49,12 @@
 <details>
     <summary>⚡️ FE 자세히 살펴보기</summary>
     <ul>
-        <li>springboot(javascript) : 4.18.0 </li>
-        <li>bootstrap : 5.1.3 </li>
         <li>bootstrap : 4.6.2 </li>
+        <li>HTML</li>
+        <li>CSS </li>
+        <li>JavaScript</li>
+        <li>JQuery</li>
+        <li>Chart.js</li>
     </ul>
 </details>
 
