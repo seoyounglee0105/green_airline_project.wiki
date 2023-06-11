@@ -50,11 +50,12 @@
     <summary>⚡️ FE 자세히 살펴보기</summary>
     <ul>
         <li>bootstrap : 4.6.2 </li>
-        <li>HTML</li>
-        <li>CSS </li>
-        <li>JavaScript</li>
-        <li>JQuery</li>
-        <li>Chart.js</li>
+        <li>HTML5 </li>
+        <li>CSS3 </li>
+        <li>JavaScript : 1.16.1 </li>
+        <li>JQuery : 3.6.4 </li>
+        <li>Chart.js </li>
+        <li>summernote : 0.8.18 </li>
     </ul>
 </details>
 
@@ -67,12 +68,18 @@
           <li>MySQL : 8.0.32 </li>
           <li>jdk : 11.0.17 </li>
           <li>lombok </li>
+          <li>MyBatis </li>
+          <li>JSP </li>
+          <li>BCrypt HASH </li>
+          <li>H2 </li>
+          <li>Apache Tomcat : 9.0 </li>
       </ul>
   </details>
   
 
 ### 🙌🏻 Collaboration
 <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=Jira&logoColor=white"/> <img src="https://img.shields.io/badge/SpringBoot-6DB33F?style=flat&logo=Slack&logoColor=white"/> <img src="https://img.shields.io/badge/Github-181717?style=flat&logo=Github&logoColor=white"/> <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=Notion&logoColor=white"/>
+<img src="https://img.shields.io/badge/JQuery-#0769AD?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/Eclipse-#2C2255?style=flat&logo=Notion&logoColor=white"/>
 
 <br>
 
