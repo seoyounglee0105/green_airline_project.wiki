@@ -110,8 +110,9 @@
 
 <table border="0" >
     <tr>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235808655-d5813d65-7ea0-4274-add8-37c02b49db30.png"> </img></td>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235808666-c693b8f0-5b68-4585-bc25-8d3b819a9b18.png"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/78a6ef49-b65f-4076-8468-8ca468c549bf"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/dbfb5c41-385a-48ff-b90a-d338d62fb5ab"> </img>
+<img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/60c14723-05e9-4f6f-99b9-ade5add2a872"> </img></td>
    </tr>
 </table>
 <details>
