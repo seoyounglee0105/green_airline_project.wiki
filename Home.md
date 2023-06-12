@@ -626,7 +626,7 @@
 
 <table border="0" >
     <tr>
-        <td>    <img width="400" src="(https://github.com/seoyounglee0105/green_airline_project/assets/124985978/1d10bebe-ec24-4934-8ff0-1bae6e98be77"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/1d10bebe-ec24-4934-8ff0-1bae6e98be77"> </img></td>
         <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/0e161ce4-a67d-4726-b659-162c19c5f0fa"> </img></td>
         <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/aedbff08-7ef9-4104-87e0-2e53dd77e8df"> </img></td>
    </tr>
