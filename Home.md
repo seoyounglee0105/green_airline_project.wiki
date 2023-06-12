@@ -115,11 +115,277 @@
 <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/60c14723-05e9-4f6f-99b9-ade5add2a872"> </img></td>
    </tr>
 </table>
+
+<details>
+<summary> 👉🏻 join.jsp 회원가입  </summary>
+  
+```java
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+        <script>
+	let gender = `${joinFormDto.gender}`;
+</script>
+<main>
+	<div class="join--border--wrap">
+		<div class="join--head--wrap">
+			<h2>회원가입</h2>
+			<p>회원이 되어 다양한 혜택을 경험해 보세요!</p>
+		</div>
+		<form action="/joinProc" method="post" id="join--form">
+			<div class="join--all--wrap">
+				<c:choose>
+					<%-- validation에 걸려서 돌아왔을 때 --%>
+					<c:when test="${joinFormDto != null}">
+						<div class="join--id--class">
+							아이디
+							<div class="join--input--btn--class">
+								<div style="position: relative;">
+									<input type="text" name="id" id="member--id" value="${joinFormDto.id}" placeholder="7 ~ 20자">
+									<button type="button" id="exists--id" class="btn btn--primary" style="position: absolute; right: 5px; top: -14px; width: 90px; height: 38px;">중복 확인</button>
+									<div class="validation--check" style="font-size: 16px;">
+										<c:if test="${idValid != null}">
+										${idValid}
+										</c:if>
+									</div>
+								</div>
+							</div>
+						</div>
+					</c:when>
+					<%-- 일반 회원가입 처리 --%>
+					<c:otherwise>
+						<div class="join--id--class">
+							아이디
+							<div class="join--input--btn--class">
+								<div style="position: relative;">
+									<input type="text" name="id" id="member--id" placeholder="7 ~ 20자">
+									<button type="button" class="btn btn--primary" id="exists--id" style="position: absolute; right: 5px; top: -14px; width: 90px; height: 38px;">중복 확인</button>
+								</div>
+							</div>
+						</div>
+					</c:otherwise>
+				</c:choose>
+
+				<c:choose>
+					<c:when test="${joinFormDto != null}">
+						<div class="password--wrap">
+							<div>
+								비밀번호 <br> <input type="password" name="password" required="required" id="password" placeholder="7~20자">
+							</div>
+							<div class="validation--check">
+								<c:if test="${passwordValid != null}">
+									${passwordValid}
+								</c:if>
+							</div>
+							<div style="margin-top: 20px">
+								비밀번호 확인 <br> <input type="password" required="required" id="password--check">
+							</div>
+						</div>
+					</c:when>
+					<c:otherwise>
+						<div class="password--wrap">
+							<div>
+								비밀번호 <br> <input type="password" name="password" required="required" id="password" placeholder="7~20자">
+							</div>
+							<div style="margin-top: 20px">
+								비밀번호 확인 <br> <input type="password" required="required" id="password--check">
+							</div>
+						</div>
+					</c:otherwise>
+				</c:choose>
+				<c:choose>
+					<c:when test="${joinFormDto != null}">
+						<div class="korName--wrap">
+							한글 이름 <br> <input type="text" name="korName" required="required" value="${joinFormDto.korName}">
+							<div class="validation--check">
+								<c:if test="${korNameValid != null}">
+							${korNameValid}
+							</c:if>
+							</div>
+						</div>
+					</c:when>
+					<c:otherwise>
+						<div class="korName--wrap">
+							한글 이름 <br> <input type="text" name="korName" required="required">
+						</div>
+					</c:otherwise>
+				</c:choose>
+
+				<c:choose>
+					<c:when test="${joinFormDto != null}">
+						<div class="engName--wrap">
+							영어 이름 <br> <input type="text" name="engName" required="required" value="${joinFormDto.engName}">
+							<div class="validation--check">
+								<c:if test="${engNameValid != null}">
+							${engNameValid}
+							</c:if>
+							</div>
+						</div>
+					</c:when>
+					<c:otherwise>
+						<div class="engName--wrap">
+							영어 이름 <br> <input type="text" name="engName" required="required">
+						</div>
+					</c:otherwise>
+				</c:choose>
+
+				<c:choose>
+					<c:when test="${joinFormDto != null}">
+						<div class="birthDate--wrap">
+							생년월일 <input type="text" id="datepicker" name="birthDate" required="required" value="${joinFormDto.birthDate}">
+							<div class="validation--check">
+								<c:if test="${birthDateValid != null}">
+							${birthDateValid}
+							</c:if>
+							</div>
+						</div>
+					</c:when>
+					<c:otherwise>
+						<div class="birthDate--wrap">
+							생년월일 <input type="text" id="datepicker" name="birthDate" required="required">
+						</div>
+					</c:otherwise>
+				</c:choose>
+
+				<div>
+					<c:choose>
+						<c:when test="${joinFormDto != null}">
+							<div class="gender--wrap">
+								성별<br>
+								<label><input type="radio" name="gender" value="M" required="required" value="${joinFormDto.gender}" class="gender--input">&nbsp;남성</label>
+								<label><input type="radio" name="gender" value="F" required="required" value="${joinFormDto.gender}" class="gender--input">&nbsp;여성</label>
+								<div class="validation--check">
+									<c:if test="${genderValid != null}">
+										${genderValid}
+									</c:if>
+								</div>
+							</div>
+						</c:when>
+						<c:otherwise>
+							<div class="gender--wrap">
+								성별<br>
+								<label><input type="radio" name="gender" value="M" required="required">&nbsp;남성</label>
+								<label><input type="radio" name="gender" value="F" required="required">&nbsp;여성</label>
+							</div>
+						</c:otherwise>
+					</c:choose>
+
+				</div>
+				<c:choose>
+					<c:when test="${joinFormDto != null}">
+						<div class="phoneNumber--wrap">
+							휴대전화 <input type="text" name="phoneNumber" placeholder="010-0000-0000" required="required" value="${joinFormDto.phoneNumber}">
+							<div class="validation--check">
+								<c:if test="${phoneNumberValid != null}">
+							${phoneNumberValid}
+							</c:if>
+							</div>
+						</div>
+					</c:when>
+					<c:otherwise>
+						<div class="phoneNumber--wrap">
+							휴대전화 <input type="text" name="phoneNumber" placeholder="예:010-0000-0000" required="required">
+						</div>
+					</c:otherwise>
+				</c:choose>
+
+				<c:choose>
+					<c:when test="${joinFormDto != null}">
+						<div class="email--wrap">
+							이메일 <input type="email" name="email" required="required" value="${joinFormDto.email}">
+							<div class="validation--check">
+								<c:if test="${emailValid != null}">
+							${emailValid}
+							</c:if>
+							</div>
+						</div>
+					</c:when>
+					<c:otherwise>
+						<div class="email--wrap">
+							이메일 <input type="email" name="email" required="required">
+						</div>
+					</c:otherwise>
+				</c:choose>
+
+				<c:choose>
+					<c:when test="${joinFormDto != null}">
+						<div style="position: relative;" class="address--wrap">
+							주소 <input type="text" id="address" name="address" placeholder="주소" required="required" value="${joinFormDto.address}"> <input type="button" class="btn btn--primary"
+								onclick="execDaumPostcode()" value="주소 찾기" required="required" style="position: absolute; right: -35px; top: 12px; width: 90px; height: 38px;"> <br> <input type="text" id="detailAddress"
+								name="detailAddress" placeholder="상세주소">
+							<div class="validation--check">
+								<c:if test="${addressValid != null}">
+							${addressValid}
+							</c:if>
+							</div>
+						</div>
+					</c:when>
+					<c:otherwise>
+						<div style="position: relative;" class="address--wrap">
+							주소 <input type="text" id="address" name="address" placeholder="주소"> <input type="button" class="btn btn--primary" onclick="execDaumPostcode()" value="주소 찾기"
+								style="position: absolute; right: -35px; top: 12px; width: 90px; height: 38px;"> <br> <input type="text" id="detailAddress" name="detailAddress" placeholder="상세주소">
+						</div>
+					</c:otherwise>
+				</c:choose>
+
+				<c:choose>
+					<c:when test="${joinFormDto != null}">
+						<div class="nationality--wrap">
+							국적 <select name="nationality" required="required" id="join--nation--select">
+								<c:forEach var="countryNm" items="${countryNm}">
+									<option value="${countryNm}" <c:if test="${countryNm.equals(\'대한민국\')}"> selected </c:if>>${countryNm}</option>
+								</c:forEach>
+							</select>
+						</div>
+						<div class="validation--check">
+							<c:if test="${nationalityValid != null}">
+							${nationalityValid}
+							</c:if>
+						</div>
+					</c:when>
+					<c:otherwise>
+						<div class="nationality--wrap">
+							국적 <select name="nationality" required="required" id="join--nation--select">
+								<c:forEach var="countryNm" items="${countryNm}">
+									<option value="${countryNm}" <c:if test="${countryNm.equals(\'대한민국\')}"> selected </c:if>>${countryNm}</option>
+								</c:forEach>
+							</select>
+						</div>
+					</c:otherwise>
+				</c:choose>
+
+
+				<input type="hidden" name="grade">
+				<div class="join--btn--wrap">
+					<button type="submit" class="btn btn--primary" id="join--btn">회원가입</button>
+					<button type="button" onclick="location.href='/'" class="btn btn--danger">취소</button>
+				</div>
+			</div>
+		</form>
+	</div>
+
+	<script src="/js/join.js"></script>
+</main>
+
+<input type="hidden" name="menuName" id="menuName" value="">
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+```
+</details>
+
 <details>
 <summary> 👉🏻 UserController.java 회원가입  </summary>
   
 ```java
-        // 회원가입 (join.jsp에 회원가입 버튼으로 회원가입하는 경우 무조건 여기로 옴)
+       // 회원가입 (join.jsp에 회원가입 버튼으로 회원가입하는 경우 무조건 여기로 옴)
 	@PostMapping("/joinProc")
 	public String joinProc(@Validated JoinFormDto joinFormDto, Errors errors, Model model) {
 		// 인증검사
@@ -222,399 +488,232 @@
 		}
 		return countryNm;
 	}
-@PostMapping("/userUpdate")
-	public String userUpdateProc(@RequestParam String id, @Validated UserFormDto userFormDto, Errors errors,
-			Member member, Model model) {
-		User principal = userService.readUserById(id);
-		userService.updateMemberById(principal.getId(), member);
-		if (errors.hasErrors()) {
-			// 회원가입 실패시 입력 데이터 유지
-			model.addAttribute("userFormDto", userFormDto);
 
-			// 회원가입 실패시 message 값들을 모델에 매핑해서 View로 전달
-			Map<String, String> validateResult = userService.validateHandler(errors);
-
-			// map.keySet() 모든 key값을 갖고 온다.
-			// 그 갖고 온 키로 반복문을 통해 키와 에러 메세지로 매핑
-			for (String key : validateResult.keySet()) {
-
-				// ex) model.addAttribute("valid_id", "아이디는 필수 입력사항입니다.")
-				model.addAttribute(key, validateResult.get(key));
-			}
-			ArrayList<String> countryNm = nationalityApi();
-			model.addAttribute("countryNm", countryNm);
-
-			// 에러가 발생했을 경우
-			return "/user/userUpdate";
-		}
-
-		// todo 마이페이지로 이동
-		return "redirect:/";
-	}
 ```
 </details>
+
 <details>
-<summary> 👉🏻 UserController.jsp 회원가입  </summary>
+<summary> 👉🏻 UserService.java 회원가입  </summary>
   
 ```java
-        // 회원가입
-	@GetMapping("/sign-up")
-	public String signUp() {
-
-		return "user/join";
+        @Transactional
+	public MemberInfoDto readMemberById(String id) {
+		MemberInfoDto memberEntity = memberRepository.selectById(id);
+		return memberEntity;
 	}
 
-	@PostMapping("/sign-up")
-	public String signUpProc(@Valid JoinResponseDto joinResponseDto, BindingResult bindingResult) {
-
-		userService.createUser(joinResponseDto);
-
-		return "user/login";
-	}
-```
-</details>
-<details>
-<summary> 👉🏻 UserController.jsp 회원탈퇴  </summary>
-  
-```java
-        // 회원탈퇴
-	@GetMapping("/withdraw")
-	public String withDraw() {
-
-		return "/user/delete";
-	}
-
-	// 진짜 회원탈퇴
-	@GetMapping("/realwithdrawal")
-	public String realwithDrawal() {
-
-		return "/user/realWithdrawal";
-	}
-
-	// 회원 탈퇴
-	@PostMapping("/withdraw")
-	public String withDrawProc(LoginResponseDto loginResponseDto) {
-		LoginResponseDto principal = (LoginResponseDto) session.getAttribute(Define.PRINCIPAL);
-		userService.userDelete(principal);
-		session.invalidate();
-		return "redirect:/main";
-	}
-	// 진짜 회원탈퇴
-	@PostMapping("/withdrawUser")
-	public String withDrawUserProc(LoginResponseDto principal) {
-		userService.userDelete(principal);
-		session.invalidate();
-		return "redirect:/admin/userList?currentPage=1&begin=0&range=8";
-	}
-```
-</details>
-<details>
-<summary> 👉🏻 UserController.jsp 로그아웃  </summary>
-  
-```java
-        // 로그아웃
-	@GetMapping("/logout")
-	public String logout() {
-
-		session.invalidate();
-
-		return "redirect:/main";
-	}
-```
-</details>
-<details>
-<summary> 👉🏻 UserController.jsp 회원정보 수정 및 이미지 수정  </summary>
-  
-```java
-        // 내 정보 수정 화면 들어가기
-	@GetMapping("/myinfoEditor")
-	public String myInfoEditor(Integer userId, Model model) {
-		LoginResponseDto principal = (LoginResponseDto) session.getAttribute(Define.PRINCIPAL);
-		User user = userService.readUserInfo(principal.getId());
-		model.addAttribute("user", user);
-		user.getPassword();
-		return "/user/myInfoEditor";
-
-	}
-
-	// 내 정보 수정하기
-	@PostMapping("/myinfoupdate")
-	public String myInfoUpdate(@Valid UserInfoRequestDto userInfoRequestDto, BindingResult bindingResult) {
-		LoginResponseDto principal = (LoginResponseDto) session.getAttribute(Define.PRINCIPAL);
-		userService.updateUserInfo(userInfoRequestDto, principal.getId());
-		if (principal.getPassword().equals(userInfoRequestDto.getPassword()) == false) {
-			session.invalidate();
-			return "redirect:/user/sign-in";
-		}
-
-		return "redirect:/user/myinfoEditor";
-	}
-
-	// 내정보 이미지 넣기
-	@PostMapping("/myinfoupdateimage")
-	public String myInfoImageUpdate(UserInfoRequestDto userInfoRequestDto) {
-		// 이미지넣기
-		MultipartFile file = userInfoRequestDto.getFile();
-		if (file.isEmpty() == false) {
-
-			if (file.getSize() > Define.MAX_FILE_SIZE) {
-				throw new CustomRestfullException("파일 크기가 너무 큽니다.", HttpStatus.BAD_REQUEST);
-			}
-			try {
-				String saveDirectory = Define.UPLOAD_DIRECTORY;
-
-				File dir = new File(saveDirectory);
-				if (dir.exists() == false) {
-					dir.mkdirs();
-				}
-				UUID uuid = UUID.randomUUID();
-				String fileName = uuid + "_" + file.getOriginalFilename();
-				String uploadPath = Define.UPLOAD_DIRECTORY + File.separator + fileName;
-				File destination = new File(uploadPath);
-				file.transferTo(destination);
-
-				userInfoRequestDto.setOriginFileName(file.getOriginalFilename());
-				userInfoRequestDto.setUploadFileName(fileName);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			LoginResponseDto principal = (LoginResponseDto) session.getAttribute(Define.PRINCIPAL);
-			userService.updateUserInfoImage(userInfoRequestDto, principal.getId());
-			User user = userService.readUserInfo(principal.getId());
-			principal.setImage(user.getImage());
-			return "redirect:/user/myinfoEditor";
-
-		}
-
-		return "redirect:/user/myinfoEditor";
-	}
-
-	// 내정보 이미지 삭제하기
-	@PostMapping("/userInfoDeleteimage")
-	public String userInfoDeleteimage(UserInfoRequestDto userInfoRequestDto) {
-		LoginResponseDto principal = (LoginResponseDto) session.getAttribute(Define.PRINCIPAL);
-		userService.updateUserInfoImage(userInfoRequestDto, principal.getId());
-		User user = userService.readUserInfo(principal.getId());
-		principal.setImage(null);
-		return "redirect:/user/myinfoEditor";
-	}
-```
-</details>
-<details>
-<summary> 👉🏻 UserService.jsp 로그인 </summary>
-  
-```java
-        // 로그인
+	// 일반 회원가입 처리
 	@Transactional
-	public LoginResponseDto readUser(LoginResponseDto loginResponseDto) {
-		User userEntity = userRepository.findByLoginDto(loginResponseDto);
-		if (userEntity == null) {
-			throw new CustomRestfullException("아이디 혹은 비밀번호가 틀렸습니다.", HttpStatus.INTERNAL_SERVER_ERROR);
-		}
-		if (userEntity.getWithdraw() == 0) {
-			throw new CustomRestfullException("탈퇴한 아이디입니다.", HttpStatus.INTERNAL_SERVER_ERROR);
-		}
-		boolean isMatched = passwordEncoder.matches(loginResponseDto.getPassword(), userEntity.getPassword());
-		if (isMatched == false) {
-			throw new CustomRestfullException("아이디 혹은 비밀번호가 틀렸습니다.", HttpStatus.INTERNAL_SERVER_ERROR);
-		}
-		LoginResponseDto dtoResult = new LoginResponseDto();
-		dtoResult.setId(userEntity.getId());
-		dtoResult.setUsername(userEntity.getUsername());
-		dtoResult.setPassword(userEntity.getPassword());
-		dtoResult.setImage(userEntity.getImage());
-		dtoResult.setRole(userEntity.getRole());
-		dtoResult.setWithdraw(userEntity.getWithdraw());
+	public void createMember(JoinFormDto joinFormDto) {
 
-		return dtoResult;
-	}
-```
-</details>
-<details>
-<summary> 👉🏻 UserService.jsp 회원가입 </summary>
-  
-```java
-        // 회원가입
-	@Transactional
-	public void createUser(JoinResponseDto joinResponseDto) {
-		String rawPwd = joinResponseDto.getPassword();
+		int result = memberRepository.insertMember(joinFormDto);
+		String rawPwd = joinFormDto.getPassword();
 		String hashPwd = passwordEncoder.encode(rawPwd);
-		int resultAdmin = 0;
-		int result = 0;
+		joinFormDto.setPassword(hashPwd); // 암호화 처리
 
-		// 중복체크 (count함수로 0이면 가입가능 1이면 가입불가능)
-		if (userRepository.findDuplicatedId(joinResponseDto.getUsername()) == 1) {
-			throw new CustomRestfullException("사용중인 아이디입니다.", HttpStatus.INTERNAL_SERVER_ERROR);
+		int result2 = userRepository.insertByUser(joinFormDto.getId(), joinFormDto.getPassword(), UserRole.DEFAULT);
+		if (result == 1 && result2 == 1) {
+			System.out.println("회원가입 성공");
 		}
+	}
 
-		joinResponseDto.setPassword(hashPwd);
-		if (joinResponseDto.getRole() == null || !joinResponseDto.getRole().isEmpty()) {
-			if (!joinResponseDto.getRole().equals("green")) {
-				throw new CustomRestfullException("관리자 비밀번호가 일치하지 않습니다.", HttpStatus.INTERNAL_SERVER_ERROR);
-			} else {
-				resultAdmin = userRepository.insertAdmin(joinResponseDto);
-			}
+	// 소셜 회원가입 처리
+	@Transactional
+	public void createSocialMember(SocialJoinFormDto socialJoinFormDto) {
+
+		// update 처리로 바꾸기
+		int result = memberRepository.insertSocialMember(socialJoinFormDto);
+		// 소셜 회원가입 (email, gender, id 중 하나라도 동의하지 않은 경우)
+		int result2 = userRepository.insertByUser(socialJoinFormDto.getId(), greenKey, UserRole.SOCIAL);
+		if (result == 1 && result2 == 1) {
+			System.out.println("회원가입 성공");
+		}
+	}
+
+	@Transactional
+	public SocialDto readBySocialUserInfo(String id) {
+		SocialDto socialMember = memberRepository.selectBySocialUserInfo(id);
+
+		return socialMember;
+	}
+
+	// 소셜회원 회원가입 (email, gender, id 모두 동의한 경우, 회원가입 페이지를 거치지 않고 카카오 로그인 동의하기 누르자마자
+	// 회원가입이 된 경우)
+	@Transactional
+	public void createByUser(SocialDto socialDto) {
+
+		if ("male".equals(socialDto.getKakaoAccount().getGender())) {
+			socialDto.getKakaoAccount().setGender("M");
 		} else {
-			result = userRepository.insertUser(joinResponseDto);
+			socialDto.getKakaoAccount().setGender("F");
 		}
-		if (result != 1 && resultAdmin == 0) {
-			throw new LoginException("회원가입 실패", HttpStatus.INTERNAL_SERVER_ERROR);
-		} else if (result == 1 && resultAdmin == 0) {
+
+		// member_tb에 저장
+		int result = memberRepository.insertBySocialDto(socialDto.getId(), socialDto.getProperties().getNickname(),
+				socialDto.getKakaoAccount().getEmail(), socialDto.getKakaoAccount().getGender());
+
+		// user_tb에 저장
+		int result2 = userRepository.insertByUser(socialDto.getId(), greenKey, UserRole.SOCIAL);
+		if (result == 1 && result2 == 1) {
+			System.out.println("insert 성공");
 		}
+
+	}
+
+	@Transactional
+	public User readSocialDtoById(String id) {
+		// 본인 데이터 베이스에 조회
+		User userEntity = userRepository.selectSocialDtoById(id);
+		return userEntity;
+	}
+
+	// 회원가입 시 에러메세지 내려주기
+	@Transactional
+	public Map<String, String> validateHandler(Errors errors) {
+		// 회원가입 실패시 message 값들을 모델에 매핑해서 View로 전달
+		Map<String, String> validateResult = new HashMap<>();
+
+		for (FieldError error : errors.getFieldErrors()) { // 유효성 검사에 실패한 필드 목록
+			String validKeyName = error.getField() + "Valid"; // 유효성 검사에 실패한 필드명
+			validateResult.put(validKeyName, error.getDefaultMessage()); // 유효성 검사에 실패한 필드에 정의된 메세지
+		}
+
+		return validateResult;
+	}
+
+	// 아이디 중복 확인
+	@Transactional
+	public Member readById(String id) {
+		Member memberEntity = memberRepository.existsById(id);
+		return memberEntity;
 	}
 ```
 </details>
+
 <details>
-<summary> 👉🏻  UserService.jsp 회원 탈퇴 </summary>
+<summary> 👉🏻 user.xml 회원가입 </summary>
   
 ```java
-        // 회원 탈퇴하기
-	@Transactional
-	public int userDelete(LoginResponseDto loginResponseDto) {
-		int result = userRepository.deleteUser(loginResponseDto);
-		if (result != 1) {
-			throw new LoginException("회원탈퇴에 실패하였습니다.", HttpStatus.INTERNAL_SERVER_ERROR);
-		}
-		return result;
-	}
-```
-</details>
-<details>
-<summary> 👉🏻  UserService.jsp 회원 정보 수정 및 이미지 수정</summary>
-  
-```java
-        // myinfo에서 유저 이미지 update하기
-	@Transactional
-	public int updateUserInfoImage(UserInfoRequestDto userInfoRequestDto, Integer principalId) {
-		LoginResponseDto user = new LoginResponseDto();
-		user.setImage(userInfoRequestDto.getUploadFileName());
-		user.setId(principalId);
-		int result = userRepository.updateUserInfoImage(user);
-		if (result != 1) {
-			System.out.println("정보 수정에 실패하였습니다.");
-		}
-		return result;
-	}
-// myinfo에서 유저정보 update하기
-	@Transactional
-	public int updateUserInfo(UserInfoRequestDto userInfoRequestDto, Integer principalId) {
-		User user = new User();
-		user.setEmail(userInfoRequestDto.getEmail());
-		String rawPwd = userInfoRequestDto.getPassword();
-		String hashPwd = passwordEncoder.encode(rawPwd);
-		user.setPassword(hashPwd);
-		user.setLastName(userInfoRequestDto.getLastName());
-		user.setTel(userInfoRequestDto.getTel());
-		user.setId(principalId);
-		int result = userRepository.updateUserInfo(user);
-		if (result != 1) {
-			System.out.println("정보 수정에 실패하였습니다.");
-		}
-		return result;
-	}
+       <select id="selectByIdAndPassword" resultType="com.green.airline.repository.model.User">
+		SELECT * FROM user_tb WHERE id = #{id} AND password = #{password}
+	</select>
+	
+	<insert id="insertByUser">
+		INSERT INTO user_tb (id, password, user_role)
+		VALUES(#{id}, #{password}, #{userRole.userRole})
+	</insert>
+	
+	<select id="selectSocialDtoById" resultType="com.green.airline.repository.model.User">
+		SELECT * FROM user_tb WHERE id = #{id}
+	</select>
 ```
 </details>
 
 
 <br>
 
-### 2️⃣ 상품 구매 및 장바구니
-💬 *내가 구매한 상품 리뷰 작성 및 삭제, 장바구니 담기가 가능합니다.*
+### 2️⃣ 카카오 로그인 API
+💬 *편리한 로그인을 위한 외부 API 활용*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>OAuth2.0 인증을 위한 카카오톡 로그인 구현 </li>
+    <li>동의항목 체크 후 카카오 로그인</li>
+</ul>
+</details>
 
 <table border="0" >
     <tr>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235610186-c4ea3638-cf1f-467f-9942-7f5f21afa990.png"> </img></td>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235612046-c17ae348-2619-4962-94eb-8557278f568d.png"> </img></td>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235612756-972a43bb-2b9b-48b6-9a20-2b86cfb682cb.png"> </img></td>
+        <td>    <img width="400" src="(https://github.com/seoyounglee0105/green_airline_project/assets/124985978/1d10bebe-ec24-4934-8ff0-1bae6e98be77"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/0e161ce4-a67d-4726-b659-162c19c5f0fa"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/aedbff08-7ef9-4104-87e0-2e53dd77e8df"> </img></td>
    </tr>
 </table>
 
-- 일반 계정 로그인 시 후기 작성 가능
-  - 구매확정을 누르면 배송 상태가 배송 완료로 변경됩니다.
-  - 장바구니에 담은 상품은 바로 구매가 가능합니다.
-- 관리자는 작성된 후기에 답글을 남길 수 있습니다.
 <details>
-<summary> 👉🏻 CartController.jsp </summary>
+<summary> 👉🏻 login.jsp </summary>
   
 ```java
-/**
-    * @param model
-    * @return 장바구니 페이지
-    */
-   @GetMapping("/list")
-   public String cart(Model model) {
-      
-	   LoginResponseDto principal = (LoginResponseDto)session.getAttribute(Define.PRINCIPAL);
-	   User loginUser = userService.readUserByUsername(principal.getUsername());
-      // 서비스 부르기
-      List<CartResponseDto> cartList = cartService.readCartByUserId(loginUser.getId());
-      // 주문 목록 페이지로 넘기기
-      model.addAttribute("cartList", cartList);
-      model.addAttribute("user", loginUser);
-      return "/product/cart";
-   }
-   
-   @PostMapping("/addCart")
-   public String addCart(String size, String modelNumber) {
-	   // 세션에서 로그인 유저 정보 받아와서 처리
-	   LoginResponseDto principal = (LoginResponseDto)session.getAttribute(Define.PRINCIPAL);
-	   // 서비스 불러서 insert 처리
-	   cartService.createCart(size, modelNumber, principal.getUsername());
-	   
-	   return "/cart/list";
-   }
-   
-   @GetMapping("/delete/{cartId}")
-   public String deleteOne(@PathVariable Integer cartId) {
-	   // 삭제 처리
-	   cartService.deleteCart(cartId);
-	   return "redirect:/cart/list";
-   }
+<%@page import="com.green.airline.utils.Define"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+<main>
+	<div class="d-flex justify-content-center">
+		<form id="login--form" action="/login" method="post">
+			<div class="login--head--wrap">
+				<h2>로그인</h2>
+			</div>
+			<div class="d-flex login--wrap">
+				<div class="login--id--class">
+					<label for="id">아이디</label>
+				</div>
+				<div class="login--id--input--class">
+					<input type="text" id="id" name="id">
+				</div>
+			</div>
+			<br>
+			<div class="d-flex login--wrap">
+				<div>
+					<label for="password">비밀번호</label> <br>
+				</div>
+				<div>
+					<input type="password" id="password" name="password">
+				</div>
+			</div>
+			<br>
+			<div class="justify-content-center">
+				<div class="login--kakao--btn--wrap">
+					<button type="submit" class="btn btn--primary login--btn">로그인</button>
+				</div>
+				<div class="login--idPwSearch--class">
+						<a href="/userIdSearch" style="font-size: 15px;">아이디/비밀번호 찾기 </a> 
+					<div>
+						<a href="https://kauth.kakao.com/oauth/authorize?client_id=9761c68538850881c74f5d9643d99c09&redirect_uri=http://${Define.IP_ADDRESS}/auth/kakao/callback&response_type=code">
+						<img alt="" src="/images/kakao_login_medium.png" style="margin-left: 70px;"> </a>
+					</div>
+					<div>
+						<button type="button" class="btn join--btn" onclick="location.href='/join'" style="width: 90px; height: 45px;">회원가입</button>
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</main>
+
+<input type="hidden" name="menuName" id="menuName" value="">
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
 ```
 </details>
+
 <details>
-<summary> 👉🏻 CartService.jsp </summary>
+<summary> 👉🏻 UserController.java </summary>
   
 ```java
- @Transactional
-   public List<CartResponseDto> readCartByUserId(Integer principalId) {
-      
-      List<CartResponseDto> cartList = cartRepository.findByUserId(principalId);
-      
-      return cartList;
-   }
-   
-   @Transactional
-   public void createCart(String size, String modelNumber, String username) {
-	   
-	 User targetUser = userRepository.findByUsername(username);
-	 
-	 Size targetSize = sizeRepository.findByName(size);
-	 
-	 Product targetProduct = productRepository.findProductByModelNumberAndSizeId(modelNumber, targetSize.getId());
-	 
-	 int resultRow = cartRepository.insert(targetUser.getId(), targetProduct.getId(), targetSize.getId());
-	 if(resultRow != 1) {
-		 System.out.println("장바구니 등록 실패");
-	 }
-   } 
-   
-   // 장바구니에서 삭제 처리
-   @Transactional
-   public void deleteCart(Integer cartId) {
-	   int resultRow = cartRepository.delete(cartId);
-	   if(resultRow != 1) {
-		   System.out.println("장바구니 삭제 실패");
-	   }
-   }
-   
-   @Transactional
-   public Cart readCartById(Integer cartId) {
-	   Cart cart = cartRepository.findById(cartId);
-	   return cart;
-   }
+@GetMapping("/login")
+	public String loginPage(Model model) {
+
+		int notCategory = 1;
+		model.addAttribute("notCategory", notCategory);
+
+		return "/user/login";
+	}
+
 ```
 </details>
+=======================================================
 <details>
 <summary> 👉🏻 OrderController.jsp </summary>
   
