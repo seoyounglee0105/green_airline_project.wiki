@@ -1,5 +1,5 @@
-
-
+<br><br>
+## ✈️ 프로젝트 소개 순서
 <details>
 <summary> 👉🏻 Contents  </summary>
   
@@ -32,10 +32,6 @@
 
 - 프로젝트 기간: 2023년 5월 15일 ~ 2023년 6월 7일
 - 소개 및 시연 영상: 
-
-
-
-
 
 
 
@@ -78,24 +74,39 @@
   
 
 ### 🙌🏻 Collaboration
-<img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=Jira&logoColor=white"/> <img src="https://img.shields.io/badge/SpringBoot-6DB33F?style=flat&logo=Slack&logoColor=white"/> <img src="https://img.shields.io/badge/Github-181717?style=flat&logo=Github&logoColor=white"/> <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=Notion&logoColor=white"/>
-<img src="https://img.shields.io/badge/JQuery-#0769AD?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/Eclipse-#2C2255?style=flat&logo=Notion&logoColor=white"/>
+<img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=Jira&logoColor=white"/> <img src="https://img.shields.io/badge/SpringBoot-6DB33F?style=flat&logo=Slack&logoColor=white"/> <img src="https://img.shields.io/badge/Github-181717?style=flat&logo=Github&logoColor=white"/> <img src="https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/Char.js-FF6384?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/Eclipse-2C2255?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/Jira-0052CC?style=flat&logo=Notion&logoColor=white"/> <br><img src="https://img.shields.io/badge/JQuery-0769AD?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/Gradle-02303A?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/Tomcat-F8DC75?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=Notion&logoColor=white"/> <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=Notion&logoColor=white"/>
 
 <br>
 
 
-## 🚀 서비스 소개
+## 🚀 프로젝트 소개
 
-> 누구나 쉽게 거래하고 함께 즐길 수 있도록 치열하게 고민하고 빠르게 실행합니다.
-> <br> *_KREAM SERVICE*
+> 저희 팀은 가장 많은 기능을 구현하기 위한 사이트가 무엇일까 고민하였습니다.
+> 항공권 예매, 좌석 선택, 마일리지 샵, 결제 및 환불, 외부 API 등
+> 핵심 기능을 가장 많이 구현할 수 있는 항공권 예매 사이트를 선택하게 되었습니다.
+> 저희 Green Air는 아시아나 항공, 대한항공을 벤치마킹하여 개발하였습니다.
 
 <br>
 
-## 🚀 주요기능
+## 🚀 주요기능 <member>
 
-### 1️⃣ 회원 정보와 관련된 전반적인 CRUD
+### 1️⃣ 회원가입
 
-💬 *회원가입을 통해 SQL로 올라간 값을 비교해 각종 예외처리를 구현하였습니다.*
+💬 *사이트 이용을 위한 고객 정보 기입*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>회원가입 Validation 처리 </li>
+    <li>아이디 중복 확인 (AJAX 통신) </li>
+    <li>비밀번호 암호화 처리 </li>
+    <li>주소찾기 DAUM 우편번호 서비스 API </li>
+    <li>비밀번호 확인(AJAX 통신)</li>
+    <li>국가코드 API 활용 국적 가져오기</li>
+</ul>
+</details>
+
 
 <table border="0" >
     <tr>
