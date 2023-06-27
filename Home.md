@@ -5995,7 +5995,9 @@ $(document).ready(function() {
 });
 ```
 </details>
-💬 *공항 위치 조회*
+<br>
+
+### 💬 *공항 위치 조회*
 
 <table border="0" >
     <tr>
@@ -6066,6 +6068,7 @@ $(document).ready(function() {
 </details>
 
 <br>
+
 ### 7️⃣ 마일리지 샵
 💬 *마일리지 높은 순 / 낮은 순 정렬*
 
@@ -7120,7 +7123,7 @@ $(document).ready(function() {
 
 <br>
 
-💬 *마일리지 샵 - email SMTP*
+### 💬 *마일리지 샵 - email SMTP*
 
 <details>
 <summary> 👉🏻 Contents  </summary>
@@ -7139,7 +7142,8 @@ $(document).ready(function() {
 
 <br>
 
-💬 *마일리지 샵 - 마일리지 조회 페이지*
+
+### 💬 *마일리지 샵 - 마일리지 조회 페이지*
 
 <details>
 <summary> 👉🏻 Contents  </summary>
