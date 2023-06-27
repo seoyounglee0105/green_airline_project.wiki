@@ -2962,172 +2962,4099 @@ function showSeatInfo(seatName, seatGrade) {
 
 <br>
 
-### 5️⃣ 공지사항 및 FAQ
-💬 *서비스를 이용하는 클라이언트의 편의성을 위한 카테고리입니다.*
+### 5️⃣ 항공권 예약 - 결제
+💬 *카카오 페이로 결제 가능, 선택한 티켓의 옵션과 좌석 정보 조회*
 
 <table border="0" >
     <tr>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235826210-08287157-7f48-4fa4-a3d5-98bc646db9bd.png"> </img></td>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235826302-08393b31-762d-4989-b116-27990bd31fce.png"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/1f31fce9-5082-4322-ba55-b0c887f4d61d"> </img></td>
    </tr>
 </table>
 
-- 클라이언트의 궁금한 점을 바로 해소 시킬 수 있는 FAQ 카테고리가 있습니다.
-  - 관리자가 클라이언트에게 공지할 수 있는 공지사항 카테고리가 있습니다.
-
-
 <details>
-<summary> 👉🏻 notice.jsp </summary>
+<summary> 👉🏻 detail.jsp </summary>
   
 ```java
-<%
-LoginResponseDto user = (LoginResponseDto) session.getAttribute("principal");
-if (user != null) {
-	String role = user.getRole();
-	if (role.equals("admin")) {
-%>
-<%@ include file="/WEB-INF/view/layout/adminHeader.jsp"%>
-<%
-} else {
-%>
-<%@ include file="/WEB-INF/view/layout/header.jsp"%>
-<%
-}
-} else {
-%>
-<%@ include file="/WEB-INF/view/layout/header.jsp"%>
-<%
-}
-%>
-<div class="container">
-	<%
-	if (user == null || user.getRole().equals("user")) {
-	%>
-	<div class="side-menu">
-		<h2 class="side-menu-title">고객센터</h2>
-		<div class="side-menu-list">
-			<a href="list">공지사항</a> <a href="faq">자주 묻는 질문</a>
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+<link rel="stylesheet" href="/css/ticket.css">
+
+<!-- 구매한 항공권 상세 페이지 -->
+
+<main class="d-flex flex-column">
+	<h2 class="page--title">항공권 구매 내역</h2>
+	<hr>
+	<br>
+	
+	<div class="d-flex flex-column align-items-center" style="width: 100%;">
+		
+			<h5 class="small--title" style="margin-bottom: 35px;">
+				<span class="material-symbols-outlined">airplane_ticket</span>
+				<span>항공권 정보</span>
+			</h5>
+			<div id="ticketBackground">
+				<div class="d-flex flex-column justify-content-between" style="height: 100%; width: 690px; margin-right: 30px">
+					<p>
+						<span class="var--span">출발지/도착지</span> 
+						<span class="var--span--eng">FROM/TO</span>
+						<span class="value--span" style="font-size: 20px; font-weight: 600">${ticket.departure} → ${ticket.destination}</span>
+					</p>
+					<p>
+						<span class="var--span">항공편명</span>
+						<span class="var--span--eng">FLIGHT</span>
+						<span class="value--span">${ticket.airplaneName}</span>
+					</p>
+					<p>
+						<span class="var--span">출발일/도착일</span> 
+						<span class="var--span--eng">DATE</span>
+						<span class="value--span">${ticket.formatDepartureDate2()} ~ ${ticket.formatArrivalDate()}</span>
+					</p>
+					<p>
+						<span class="var--span">좌석</span>
+						<span class="var--span--eng">SEAT</span>
+						<span class="value--span">
+							<c:choose>
+								<c:when test="${reservedSeatList.isEmpty()}">
+									-
+								</c:when>
+								<c:otherwise>
+									<c:forEach var="seat" items="${reservedSeatList}">
+										${seat.seatName}&nbsp;	
+									</c:forEach>
+								</c:otherwise>
+							</c:choose>
+						</span>
+					</p>
+					<p style="text-align: right; color: #595959">${ticket.id}</p>
+				</div>
+				
+				<div style="width: 228px;">
+					<p class="grade--p">
+						<c:choose>
+							<c:when test="${ticket.seatGrade.equals(\"이코노미\")}">
+								Economy
+							</c:when>
+							<c:when test="${ticket.seatGrade.equals(\"비즈니스\")}">
+								Business
+							</c:when>
+							<c:otherwise>
+								First
+							</c:otherwise>
+						</c:choose>
+					</p>
+					<p>
+						<span class="var--span--eng--s">FROM</span>
+						<span class="value--span--s">${ticket.departure}</span>
+					</p>
+					<p>
+						<span class="var--span--eng--s">TO</span>
+						<span class="value--span--s">${ticket.destination}</span>
+					</p>
+					<p>
+						<span class="var--span--eng--s">FLIGHT</span>
+						<span class="value--span--s">${ticket.airplaneName}</span>
+					</p>
+					<p>
+						<span class="var--span--eng--s">DATE</span>
+						<span class="value--span--s">${ticket.formatDepartureDate2()}</span>
+					</p>
+					<p>
+						<span class="var--span--eng--s">PASSENGER</span>
+						<span class="value--span--s">
+							성인${ticket.adultCount}
+							<c:if test="${ticket.childCount != 0}">
+								&nbsp;소아${ticket.childCount}
+							</c:if>
+							<c:if test="${ticket.infantCount != 0}">
+								&nbsp;유아${ticket.infantCount}
+							</c:if>
+						</span>
+					</p>
+				</div>
+			
+				
+			</div>
+		
+		<div style="width: 900px;" class="d-flex flex-column align-items-center">
+			<c:if test="${passengerList.isEmpty() == false}">
+				<br><br>
+				<hr style="width: 1000px; margin-left: -50px;">
+				<br>	
+	
+				<h5 class="small--title">
+					<span class="material-symbols-outlined">group</span>
+					<span>탑승객 정보</span>
+				</h5>
+				<table border="1" class="list--table" id="passengerTable">
+					<thead>
+					<tr>
+						<th>번호</th>
+						<th>성별</th>
+						<th>성명</th>
+						<th>생년월일</th>
+					</tr>
+					</thead>
+					<tbody>
+					
+					<c:set var="i" value="1"/>
+					<c:forEach var="passenger" items="${passengerList}">
+						<tr>
+							<td>
+								${i}
+							</td>
+							<td>
+								<c:choose>
+									<c:when test="${passenger.gender.equals(\"M\")}">
+										남성
+									</c:when>
+									<c:otherwise>
+										여성
+									</c:otherwise>
+								</c:choose> 
+							</td>
+							<td>
+								${passenger.name}
+							</td>
+							<td>
+								${passenger.birthDate}
+							</td>
+						</tr>
+						<c:set var="i" value="${i + 1}"/>
+					</c:forEach>
+					</tbody>
+				</table>
+			</c:if>
+			
+			<br><br>
+			<hr style="width: 1000px; margin-left: -50px;">
+			<br>	
+			
+			<h5 class="small--title">
+				<span class="material-symbols-outlined" style="margin-top: 1px;">credit_card</span>
+				<span>결제 정보</span>
+			</h5>
+			<table border="1" class="list--table" id="paymentTable">
+				<thead>
+				<tr>
+					<th>구분</th>
+					<th>결제번호</th>
+					<th>결제금액</th>
+					<th>상태</th>
+				</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td>
+							<c:choose>
+								<c:when test="${ticket.paymentType == 0}">
+									카카오페이
+								</c:when>
+								<c:otherwise>
+									마일리지 결제
+								</c:otherwise>
+							</c:choose>
+						</td>
+						<td>
+							${ticket.tid}
+						</td>
+						<td>
+							${ticket.formatAmount()}
+							<c:choose>
+								<c:when test="${ticket.paymentType == 1}">
+									마일
+								</c:when>
+								<c:otherwise>
+									원
+								</c:otherwise>
+							</c:choose>
+						</td>
+						<td>
+							<c:choose>
+								<c:when test="${ticket.status == 2}">
+									<span style="font-weight: 500; color: #c6c6c6;">환불처리</span>
+								</c:when>
+								<c:when test="${ticket.status == 1}">
+									<span style="font-weight: 500; color: #436195;">결제완료</span>
+								</c:when>
+							</c:choose>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<div class="d-flex justify-content-center" style="width: 100%; margin: 70px 0 40px;">
+				<c:choose>
+					<%-- 관리자라면 --%>
+					<c:when test="${principal.userRole.equals(\"관리자\")}">
+						<button type="button" class="blue--btn--middle" style="padding-left: 9px; background-color: gray" onclick="location.href='/manager/ticketList/1'">
+							<ul class="d-flex justify-content-center" style="margin: 0;">
+								<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 26px; margin-top: 1px; margin-right: 5px;">keyboard_backspace</span>
+								<li>목록
+							</ul>
+						</button>
+					</c:when>
+					<%-- 회원이라면 (소셜회원, 회원, 비회원 모두 포함) --%>
+					<c:otherwise>
+						<button type="button" class="blue--btn--middle" style="padding-left: 9px; background-color: gray" onclick="location.href='/ticket/list/1'">
+							<ul class="d-flex justify-content-center" style="margin: 0;">
+								<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 26px; margin-top: 1px; margin-right: 5px;">keyboard_backspace</span>
+								<li>목록
+							</ul>
+						</button>
+					</c:otherwise>
+				</c:choose>
+				<%-- 티켓이 환불 가능한 상태인지 확인 --%>
+				<c:if test="${ticket.checkRefundable()}">
+					<%-- 현재 로그인한 사용자와 티켓 예약자가 동일한지 확인 --%>
+					<c:if test="${ticket.memberId.equals(principal.id)}">
+						<span style="margin: 0 30px"></span>
+						<button class="blue--btn--middle" style="padding: 8px 12px 4px 5px;" id="refundBtn">
+							<ul class="d-flex justify-content-center">
+								<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 26px; margin-top: 1px;">attach_money</span>
+								<li style="margin-left: 4px;">환불 신청
+							</ul>
+						</button>
+					</c:if>
+				</c:if>
+			</div>
 		</div>
 	</div>
-	<%
-	}
-	%>
-	<div class="content-area">
-		<div class="content-title-border">
-			<h3>공지사항</h3>
-		</div>
-		<div class="customer-notice">
-			<c:forEach var="list" items="${list}">
-				<li><a href="/notice/${list.id}">[${list.categoryName}]
-						${list.title}</a></li>
-			</c:forEach>
-		</div>
-		<c:if test="${principal.role eq 'admin'}">
-			<button onclick="location.href='/notice/noticeForm'">글쓰기</button>
-			<button onclick="location.href='/notice/deleteForm'">삭제하기</button>
-		</c:if>
-	</div>
-</div>
-```
-</details>
-<details>
-<summary> 👉🏻 faq.jsp </summary>
-  
-```java
-<%
-LoginResponseDto user = (LoginResponseDto) session.getAttribute("principal");
-if (user != null) {
-	String role = user.getRole();
-	if (role.equals("admin")) {
-%>
-<%@ include file="/WEB-INF/view/layout/adminHeader.jsp"%>
-<%
-} else {
-%>
-<%@ include file="/WEB-INF/view/layout/header.jsp"%>
-<%
-}
-} else {
-%>
-<%@ include file="/WEB-INF/view/layout/header.jsp"%>
-<%
-}
-%>
-<div class="container">
-		<c:choose>
-			<c:when test="${principal.role eq 'admin'}">
-			</c:when>
-			<c:otherwise>
-				<div class="side-menu">
-					<h2 class="side-menu-title">고객센터</h2>
-					<div class="side-menu-list">
-						<a href="list">공지사항</a> <a href="faq">자주 묻는 질문</a>
+	
+	<div class="modal fade header--modal refund--modal">
+		<div class="modal-dialog" style="max-width: 500px;">
+			<div class="modal-content">
+				<div class="modal--title--div">
+					<h4 class="modal--title">환불 신청</h4>
+					<button class="close--button" onclick="$('.refund--modal').modal('hide');">
+						<span class="material-symbols-outlined">close</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="d-flex justify-content-center flex-column align-items-center" style="margin: 10px;">
+						
+						<h5>
+							<c:choose>
+								<c:when test="${ticket.scheduleType == 1}">
+									국내선 ㅣ 성인 1인 기준 환불 수수료
+								</c:when>
+								<c:otherwise>국제선 ㅣ 성인 1인 기준 환불 수수료</c:otherwise>
+							</c:choose>
+						</h5>
+						<br>
+						<table border="1" id="feeTable" class="list--table">
+							<thead>
+								<tr>
+									<th>출발일 기준 환불 신청일</th>
+									<th>금액</th>
+								</tr>
+							</thead>
+							<tbody>
+								<c:forEach var="refundFee" items="${refundFeeList}">
+									<tr>
+										<td>
+											<c:choose>
+												<c:when test="${refundFeeList.size() == 1}">
+													전체
+												</c:when>
+												<c:otherwise>
+													${refundFee.criterion}일 이전
+												</c:otherwise>
+											</c:choose>
+										</td>
+										<c:choose>
+											<c:when test="${ticket.paymentType == 0}">
+												<td>${refundFee.formatFee()}원</td>											
+											</c:when>
+											<c:otherwise>
+												<td>${refundFee.formatMilesFee()}마일</td>											
+											</c:otherwise>
+										</c:choose>
+									</tr>
+								</c:forEach>
+							</tbody>
+						</table>
+						<p style="text-align: left; font-size: 14px; color: gray; margin-top: 5px; margin-right: 30px;">
+							소아는 성인 수수료의 ${Define.childPriceRate()}% 만큼 책정됩니다.
+							<br>
+							유아는 수수료를 지불하지 않습니다.
+						</p>
+					
+						<br>
+						<form action="/payment/refund" method="post">
+							<input type="hidden" name="tid" value="${ticket.tid}">
+							<input type="hidden" name="paymentAmount" value="${ticket.amount}">
+							<input type="hidden" name="ticketType" value="${type}">
+							<input type="hidden" name="dayCount" value="">
+							<input type="hidden" name="scheduleType" value="${ticket.scheduleType}">
+ 							<input type="hidden" name="adultCount" value="${ticket.adultCount}">
+ 							<input type="hidden" name="childCount" value="${ticket.childCount}">
+ 							<input type="hidden" name="ticketId" value="${ticket.id}">
+							<button class="search--btn" id="refundReqBtn" type="submit">
+								<ul class="d-flex justify-content-center" style="margin: 0;">
+									<li style="height: 24px; margin-right: 2px;">신청
+									<li style="height: 24px;"><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 18px; padding-top: 4px;">touch_app</span>
+								</ul>
+							</button>
+						</form>
 					</div>
 				</div>
-			</c:otherwise>
-		</c:choose>
-		<div class="content-area">
-			<div class="content-title-border">
-				<h3>자주 묻는 질문(FAQ)</h3>
 			</div>
-			<div class="search-faq">
-				<form action="/notice/findProc" method="get">
-					<input type="text" name="find" placeholder="검색">
-				</form>
-			</div>
-			<div class="category-list-table">
-				<table>
-					<tr>
-						<td class="category-list">
-							<button type="submit" name="category" value="all" onclick="location.href='/notice/categorySelect'">전체</button>
-						</td>
-						<td class="category-list">
-							<button type="submit" name="category" value="이용정책" onclick="location.href='/notice/categorySelect?type=이용정책'">이용정책</button>
-						</td>
-						<td class="category-list">
-							<button type="submit" name="category" value="공통" onclick="location.href='/notice/categorySelect?type=공통'">공통</button>
-						</td>
-						<td class="category-list">
-							<button type="submit" name="category" value="구매" onclick="location.href='/notice/categorySelect?type=구매'">구매</button>
-						</td>
+		</div>
+	</div>
 
-					</tr>
-				</table>
+</main>
+
+<script>
+	
+	$(document).ready(function() {
+		
+		let curDate = new Date();
+		let depDate = stringToDate(`${ticket.formatDepartureDate()}`);
+		// 출발날짜 - 현재날짜
+		let dayCount = calculateDayDiff(depDate, curDate);
+		$("input[name=\"dayCount\"]").val(dayCount);
+		
+		let schType = ${ticket.scheduleType};
+		
+		$("#refundBtn").on("click", function() {
+			
+			if (schType == 2) {
+				if (dayCount >= 90) {
+					$("#feeTable tbody tr").eq(0).addClass("target--fee");
+				} else if (dayCount >= 60) {
+					$("#feeTable tbody tr").eq(1).addClass("target--fee");
+				} else if (dayCount >= 15) {
+					$("#feeTable tbody tr").eq(2).addClass("target--fee");
+				} else if (dayCount >= 4) {
+					$("#feeTable tbody tr").eq(3).addClass("target--fee");
+				} else {
+					$("#feeTable tbody tr").eq(4).addClass("target--fee");
+				}
+			}
+			$(".refund--modal").modal();
+		});
+		
+		$("#refundReqBtn").on("click", function() {
+			
+			let isRefund = confirm("환불 수수료가 부과됩니다.\n환불을 진행하시겠습니까?");
+			return isRefund;
+			
+		});
+		
+	});
+	
+</script>
+
+
+<script src="/js/ticket.js"></script>
+
+<input type="hidden" name="menuName" id="menuName" value="항공권 구매 내역">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 payment.jsp  </summary>
+  
+```java
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+<link rel="stylesheet" href="/css/payment.css">
+
+<!-- 탑승객 정보 입력 및 결제 페이지 -->
+
+<main class="d-flex flex-column">
+	<h2 class="page--title">항공권 예약</h2>
+	<hr>
+	<br>
+	
+	<div class="d-flex justify-content-center" style="width: 100%;">
+		<div style="width: 900px;">
+			<h5 class="small--title">
+				<span class="material-symbols-outlined">airplane_ticket</span>
+				<span>여정 정보</span>
+			</h5>
+			<div>
+				<div class="ticket--div" id="ticketDiv1">
+					<h6>
+						<c:choose>
+							<c:when test="${ticket.scheduleId2 != null}">
+								가는 편
+							</c:when>
+							<c:otherwise>
+								편도
+							</c:otherwise>
+						</c:choose>
+					</h6>
+					<p class="destination--departure">
+						<span>${sch1Info.departureAirport}</span>
+						<span>▶</span>
+						<span>${sch1Info.destinationAirport}</span>
+					</p>
+					<p class="flight--date">${sch1Info.strDepartureDate}&nbsp;~&nbsp;${sch1Info.strArrivalDate}&nbsp;(${sch1Info.flightTime})</p>
+					<p class="seat--list">
+						<span>${sch1Info.airplaneName}</span>
+						&nbsp;<span style="color: rgba(0, 0, 0, 0.6)">ㅣ</span>&nbsp;
+						<span>${ticket.seatGrade}석</span>
+						&nbsp;<span style="color: rgba(0, 0, 0, 0.6)">ㅣ</span>&nbsp;&nbsp;
+						<span>좌석번호</span>&nbsp;
+						<c:forEach var="seat" items="${ticket.seatNames}">
+							<span style="color: #505050; font-weight: 400">${seat}</span>&nbsp;
+						</c:forEach>
+					</p>
+				</div>
+				<c:if test="${ticket.scheduleId2 != null}">
+				<br>
+				<div class="ticket--div" id="ticketDiv1">
+					<h6>오는 편</h6>
+					<p class="destination--departure">
+						<span>${sch2Info.departureAirport}</span>
+						<span>▶</span>
+						<span>${sch2Info.destinationAirport}</span>
+					</p>
+					<p class="flight--date">${sch2Info.strDepartureDate}&nbsp;~&nbsp;${sch2Info.strArrivalDate}&nbsp;(${sch1Info.flightTime})</p>
+					<p class="seat--list">
+						<span>${sch2Info.airplaneName}</span>
+						&nbsp;<span style="color: rgba(0, 0, 0, 0.6)">ㅣ</span>&nbsp;
+						<span>${ticket.seatGrade2}석</span>
+						&nbsp;<span style="color: rgba(0, 0, 0, 0.6)">ㅣ</span>&nbsp;&nbsp;
+						<span>좌석번호</span>&nbsp;
+						<c:forEach var="seat" items="${ticket.seatNames2}">
+							<span style="color: #505050; font-weight: 400">${seat}</span>&nbsp;
+						</c:forEach>
+					</p>
+				</div>
+				</c:if>
 			</div>
-			<div class="customer-notice">
-				<c:forEach var="faqList" items="${faqList}">
-					<div class="faqTitle" id="show-${faqList.id}">
-						<ul class="show">
-							<li>[${faqList.category}] ${faqList.title}</li>
-							<li><span class="material-symbols-outlined">expand_more</span></li>
-						</ul>
+			<br>
+			<hr style="width: 1000px; margin-left: -50px;">
+			<br>
+			<!-- 여기서부터 탑승객 정보 입력 -->
+			<h5 class="small--title">
+				<span class="material-symbols-outlined">group</span>
+				<span>탑승객 정보</span>
+			</h5>
+			<label id="checkCurrentUserLabel"><input type="checkbox" id="checkCurrentUser">&nbsp;&nbsp;예약자 본인을 탑승객에 포함</label>
+			<div class="passenger--info--list">
+				<!-- 성인 -->
+				<table border="1">
+					<tr>
+						<th>구분</th>
+						<th>성별</th>
+						<th>성명</th>
+						<th>생년월일</th>
+					</tr>
+					<c:forEach var="i" begin="0" end="${ticket.adultCount - 1}">
+						<tr class="passenger--tr" id="passenger${i + 1}">
+							<td class="age--td">
+								성인 ${i + 1}
+							</td>
+							<td class="gender--td">
+								<input type="radio" value="M" name="gender${i + 1}" id="genderM${i + 1}" checked>
+								<label for="genderM${i + 1}">남성</label>
+								&nbsp;&nbsp;
+								<input type="radio" value="F" name="gender${i + 1}" id="genderF${i + 1}">
+								<label for="genderF${i + 1}">여성</label>
+							</td>
+							<td class="name--td">
+								<input type="text" name="name${i + 1}" value="d">
+							</td>
+							<td class="birth--td">
+								<input type="text" name="birth${i + 1}" placeholder="yyyy-mm-dd" value="2000-01-05">
+							</td>
+						</tr>
+					</c:forEach>
+				</table>
+				<!-- 소아 -->
+				<c:if test="${ticket.childCount != 0}">
+					<br>
+					<table border="1">
+						<tr>
+							<th>구분</th>
+							<th>성별</th>
+							<th>성명</th>
+							<th>생년월일</th>
+						</tr>
+						<c:forEach var="i" begin="0" end="${ticket.childCount - 1}">
+							<tr class="passenger--tr" id="passenger${ticket.adultCount + i + 1}">
+								<td class="age--td">
+									소아 ${i + 1}
+								</td>
+								<td class="gender--td">
+									<input type="radio" value="M" name="gender${ticket.adultCount + i + 1}" id="genderM${ticket.adultCount + i + 1}" checked>
+									<label for="genderM${ticket.adultCount + i + 1}">남성</label>
+									&nbsp;&nbsp;
+									<input type="radio" value="F" name="gender${ticket.adultCount + i + 1}" id="genderF${ticket.adultCount + i + 1}">
+									<label for="genderF${ticket.adultCount + i + 1}">여성</label>
+								</td>
+								<td class="name--td">
+									<input type="text" name="name${ticket.adultCount + i + 1}" value="d">
+								</td>
+								<td class="birth--td">
+									<input type="text" name="birth${ticket.adultCount + i + 1}" placeholder="yyyy-mm-dd" value="2020-01-05">
+								</td>
+							</tr>
+						</c:forEach>
+					</table>
+				</c:if>
+				<!-- 유아 -->
+				<c:if test="${ticket.infantCount != 0}">
+					<br>
+					<table border="1">
+						<tr>
+							<th>구분</th>
+							<th>성별</th>
+							<th>성명</th>
+							<th>생년월일</th>
+						</tr>
+						<c:forEach var="i" begin="0" end="${ticket.infantCount - 1}">
+							<tr class="passenger--tr" id="passenger${ticket.adultCount + ticket.childCount + i + 1}">
+								<td class="age--td">
+									유아 ${i + 1}
+								</td>
+								<td class="gender--td">
+									<input type="radio" value="M" name="gender${ticket.adultCount + ticket.childCount + i + 1}" id="genderM${ticket.adultCount + ticket.childCount + i + 1}" checked>
+									<label for="genderM${ticket.adultCount + ticket.childCount + i + 1}">남성</label>
+									&nbsp;&nbsp;
+									<input type="radio" value="F" name="gender${ticket.adultCount + ticket.childCount + i + 1}" id="genderF${ticket.adultCount + ticket.childCount + i + 1}">
+									<label for="genderF${ticket.adultCount + ticket.childCount + i + 1}">여성</label>
+								</td>
+								<td class="name--td">
+									<input type="text" name="name${ticket.adultCount + ticket.childCount + i + 1}" value="d">
+								</td>
+								<td class="birth--td">
+									<input type="text" name="birth${ticket.adultCount + ticket.childCount + i + 1}" placeholder="yyyy-mm-dd">
+								</td>
+							</tr>
+						</c:forEach>
+					</table>
+				</c:if>
+			</div>
+			<br>
+			<div class="d-flex justify-content-center" style="width: 100%; margin: 30px 0 40px;">
+				<button class="blue--btn--middle" id="passengerInfoBtn">
+					<ul class="d-flex justify-content-center">
+						<li style="margin-right: 4px;">입력 완료
+						<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 25px; margin-top: 3px;">done</span>
+					</ul>
+				</button>
+			</div>
+			<!-- 여기서부터 결제 정보 -->
+			<div id="paymentDiv">
+			<hr style="width: 1000px; margin-left: -50px;">
+			<br>
+				<h5 class="small--title">
+					<span class="material-symbols-outlined">credit_card</span>
+					<span>결제 정보</span>
+				</h5>
+				<div style="width: 100%; text-align: center;">
+					<label><input type="radio" name="paymentType" value="0" checked>&nbsp;카카오페이</label>
+					<span style="margin: 20px;"></span>
+					<label><input type="radio" name="paymentType" value="1">&nbsp;마일리지</label>
+				</div>
+				<br>
+				<div id="kakaoPayDiv">
+					<table border="1" class="payment--table">
+						<tr class="payment--tb--depth--1">
+							<th colspan="2">
+								<c:choose>
+									<c:when test="${ticket.scheduleId2 != null}">
+										여정 1 요금	
+									</c:when>
+									<c:otherwise>
+										편도 요금
+									</c:otherwise>
+								</c:choose>
+							</th>
+						</tr>
+						<tr class="payment--tb--depth--2">
+							<td>${ticket.seatGrade}</td>
+							<td><td>
+						<tr class="payment--tb--depth--3">
+							<td>성인 ${ticket.adultCount}인</td>
+							<!-- 콤마 찍어서 나타내기 -->
+							<td><fmt:formatNumber value="${sch1AdultPrice}" pattern="#,###"/>&nbsp;원</td>
+						</tr>
+						<c:if test="${ticket.childCount != 0}">
+							<tr class="payment--tb--depth--3">
+								<td>소아 ${ticket.childCount}인</td>
+								<td><fmt:formatNumber value="${sch1ChildPrice}" pattern="#,###"/>&nbsp;원</td>
+							</tr>
+						</c:if>
+						<c:if test="${ticket.infantCount != 0}">
+							<tr class="payment--tb--depth--3">
+								<td>유아 ${ticket.infantCount}인</td>
+								<td><fmt:formatNumber value="${sch1InfantPrice}" pattern="#,###"/>&nbsp;원</td>
+							</tr>
+						</c:if>
+						
+						<!-- 왕복이라면 -->
+						<c:if test="${ticket.scheduleId2 != null}">
+							<tr class="payment--tb--depth--1">
+								<th colspan="2">여정 2 요금</th>
+							</tr>
+							<tr class="payment--tb--depth--2">
+								<td>${ticket.seatGrade2}</td>
+								<td><td>
+							</tr>
+							<tr class="payment--tb--depth--3">
+								<td>성인 ${ticket.adultCount}인</td>
+								<!-- 콤마 찍어서 나타내기 -->
+								<td><fmt:formatNumber value="${sch2AdultPrice}" pattern="#,###"/>&nbsp;원</td>
+							</tr>
+							<c:if test="${ticket.childCount != 0}">
+								<tr class="payment--tb--depth--3">
+									<td>소아 ${ticket.childCount}인</td>
+									<td><fmt:formatNumber value="${sch2ChildPrice}" pattern="#,###"/>&nbsp;원</td>
+								</tr>
+							</c:if>
+							<c:if test="${ticket.infantCount != 0}">
+								<tr class="payment--tb--depth--3">
+									<td>유아 ${ticket.infantCount}인</td>
+									<td><fmt:formatNumber value="${sch2InfantPrice}" pattern="#,###"/>&nbsp;원</td>
+								</tr>
+							</c:if>
+						</c:if>
+						<tr>
+							<th>총액</th>
+							<th>
+								<c:choose>
+									<c:when test="${ticket.scheduleId2 != null}">
+										<fmt:formatNumber value="${ticket.price + ticket.price2}" pattern="#,###"/>&nbsp;원
+									</c:when>
+									<c:otherwise>
+										<fmt:formatNumber value="${ticket.price}" pattern="#,###"/>&nbsp;원
+									</c:otherwise>
+								</c:choose>
+							</th>
+						</tr>
+					</table>
+					<br>
+					
+					<div id="kakaoPayImgDiv">
+						<img src="/images/kakao_pay.png" id="kakaoPayImg">
 					</div>
-					<div class="faqContent">
-						<p id="hide-${faqList.id}">${faqList.content}</p>
+				</div>
+				
+				<div id="milesPayDiv">
+					<table border="1" class="payment--table">
+						<tr class="payment--tb--depth--1">
+							<th colspan="2">
+								<c:choose>
+									<c:when test="${ticket.scheduleId2 != null}">
+										여정 1 요금	
+									</c:when>
+									<c:otherwise>
+										편도 요금
+									</c:otherwise>
+								</c:choose>
+							</th>
+						</tr>
+						<tr class="payment--tb--depth--2">
+							<td>${ticket.seatGrade}</td>
+							<td><td>
+						<tr class="payment--tb--depth--3">
+							<td>성인 ${ticket.adultCount}인</td>
+							<!-- 콤마 찍어서 나타내기 -->
+							<td><fmt:formatNumber value="${ticket.milesPrice(sch1AdultPrice)}" pattern="#,###"/>&nbsp;마일</td>
+						</tr>
+						<c:if test="${ticket.childCount != 0}">
+							<tr class="payment--tb--depth--3">
+								<td>소아 ${ticket.childCount}인</td>
+								<td><fmt:formatNumber value="${ticket.milesPrice(sch1ChildPrice)}" pattern="#,###"/>&nbsp;마일</td>
+							</tr>
+						</c:if>
+						<c:if test="${ticket.infantCount != 0}">
+							<tr class="payment--tb--depth--3">
+								<td>유아 ${ticket.infantCount}인</td>
+								<td><fmt:formatNumber value="${ticket.milesPrice(sch1InfantPrice)}" pattern="#,###"/>&nbsp;마일</td>
+							</tr>
+						</c:if>
+						
+						<!-- 왕복이라면 -->
+						<c:if test="${ticket.scheduleId2 != null}">
+							<tr class="payment--tb--depth--1">
+								<th colspan="2">여정 2 요금</th>
+							</tr>
+							<tr class="payment--tb--depth--2">
+								<td>${ticket.seatGrade2}</td>
+								<td><td>
+							</tr>
+							<tr class="payment--tb--depth--3">
+								<td>성인 ${ticket.adultCount}인</td>
+								<!-- 콤마 찍어서 나타내기 -->
+								<td><fmt:formatNumber value="${ticket.milesPrice(sch2AdultPrice)}" pattern="#,###"/>&nbsp;마일</td>
+							</tr>
+							<c:if test="${ticket.childCount != 0}">
+								<tr class="payment--tb--depth--3">
+									<td>소아 ${ticket.childCount}인</td>
+									<td><fmt:formatNumber value="${ticket.milesPrice(sch2ChildPrice)}" pattern="#,###"/>&nbsp;마일</td>
+								</tr>
+							</c:if>
+							<c:if test="${ticket.infantCount != 0}">
+								<tr class="payment--tb--depth--3">
+									<td>유아 ${ticket.infantCount}인</td>
+									<td><fmt:formatNumber value="${ticket.milesPrice(sch2InfantPrice)}" pattern="#,###"/>&nbsp;마일</td>
+								</tr>
+							</c:if>
+						</c:if>
+						<tr>
+							<th>총액</th>
+							<th>
+								<c:choose>
+									<c:when test="${ticket.scheduleId2 != null}">
+										<fmt:formatNumber value="${ticket.milesPrice(ticket.price) + ticket.milesPrice(ticket.price2)}" pattern="#,###"/>&nbsp;마일
+									</c:when>
+									<c:otherwise>
+										<fmt:formatNumber value="${ticket.milesPrice(ticket.price)}" pattern="#,###"/>&nbsp;마일
+									</c:otherwise>
+								</c:choose>
+							</th>
+						</tr>
+					</table>
+					<br>
+					<div id="milesBtnDiv">
+						<button type="submit" id="milesPayBtn" class="blue--btn--small" onclick="return confirm('마일리지 결제를 진행하시겠습니까?');">
+							<ul class="d-flex justify-content-center" style="margin: 0;">
+								<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">flight</span>
+								<li style="margin-left: 4px;">Miles Pay
+							</ul>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+</main>
+
+<script>
+
+	let adultCount = ${ticket.adultCount};
+	let childCount = ${ticket.childCount};
+	let infantCount = ${ticket.infantCount};
+	let scheduleId1 = ${ticket.scheduleId};
+	let seatGrade1 = `${ticket.seatGrade}`;
+	let seatNames1 = new Array();
+	let price = ${ticket.price};
+	let milesPrice = ${milesPrice};
+	
+	// 여정 개수 (1 == 편도, 2 == 왕복)
+	let scheduleCount = 1;
+	
+	// 예외 방지
+	let scheduleId2;
+	let seatGrade2;
+	let seatNames2;
+	
+	// 탑승객 연령 타입을 확인하기 위해 스케줄 1의 출발 날짜/시간에서 날짜만
+	let testSch1DepartureDate = `${sch1Info.departureDate}`.substr(0, 10);
+	
+	// 모든 탑승객 정보 (티켓 정보와 함께 보낼 것)
+	let passengerInfos = new Array();
+	
+</script>
+
+<c:forEach var="seat" items="${ticket.seatNames}">
+	<script>
+		seatNames1.push(`${seat}`);
+	</script>
+</c:forEach>
+	
+<!-- 왕복이라면 -->
+<c:if test="${ticket.scheduleId2 != null}">
+	<script>
+		scheduleCount = 2;
+		let price2 = ${ticket.price2};
+		let milesPrice2 = ${milesPrice2};
+		scheduleId2 = ${ticket.scheduleId2};
+		seatGrade2 = `${ticket.seatGrade2}`;
+		seatNames2 = new Array();
+		// 탑승객 타입을 확인하기 위해 스케줄 2의 출발 날짜/시간에서 날짜만
+		let testSch2DepartureDate = `${sch2Info.departureDate}`.substr(0, 10);
+	</script>
+	<c:forEach var="seat" items="${ticket.seatNames2}">
+		<script>
+			seatNames2.push(`${seat}`);
+		</script>
+	</c:forEach>
+</c:if>
+
+<script src="/js/payment.js"></script>
+<script src="/js/ticket.js"></script>
+
+<input type="hidden" name="menuName" id="menuName" value="항공권 예약">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 payment.js  </summary>
+  
+```java
+
+$(document).ready(function() {
+	// 탑승객 입력 완료 버튼
+	$("#passengerInfoBtn").on("click", function() {
+		
+		passengerInfos = [];
+		
+		// 탑승객 수	
+		let passengerCount = $(".passenger--tr").length;
+		
+		for (let i = 1; i <= passengerCount; i++) {
+			let targetTr = $(`#passenger${i}`);
+			// 성인, 소아, 유아
+			let ageType = targetTr.children().eq(0).text().trim().substr(0, 2);
+			let target = targetTr.children().eq(0).text().trim().substr(0, 4);
+			// M, F
+			let gender = targetTr.children().eq(1).children(`input[name="gender${i}"]:checked`).val();
+			
+			// 성별이 선택되지 않은 경우
+			if (typeof gender == "undefined") {
+				alert(`${target}의 성별이 선택되지 않았습니다.`);
+				$("#paymentDiv").hide();
+				return false;
+			}
+			
+			// 이름
+			let nameInput = targetTr.children().eq(2).children(`input[name="name${i}"]`);
+			let name = nameInput.val().replaceAll(" ", "");
+			
+			// 이름이 입력되지 않은 경우
+			if (name == "") {
+				alert(`${target}의 이름이 입력되지 않았습니다.`);
+				nameInput.focus();
+				$("#paymentDiv").hide();
+				return false;
+			}
+			
+			// 생년월일
+			let birthInput = targetTr.children().eq(3).children(`input[name="birth${i}"]`);
+			let birth = birthInput.val().replaceAll(" ", "");
+			
+			// 생년월일이 입력되지 않은 경우
+			if (birth == "") {
+				alert(`${target}의 생년월일이 입력되지 않았습니다.`);
+				birthInput.focus();
+				$("#paymentDiv").hide();
+				return false;
+			}
+			
+			birthDate = stringToDate(birth);
+			// 날짜 형식이 잘못되었거나(yyyy-mm-dd), 존재하지 않는 날짜인 경우 
+			if (birthDate == "error") {
+				alert(`${target}의 생년월일이 유효하지 않습니다.\n형식을 확인해주시길 바랍니다.`);
+				birthInput.focus();
+				$("#paymentDiv").hide();
+				return false;
+			} 
+			
+			// 생년월일이 현재 날짜 이후인 경우
+			if (birth > getCurrentDate()) {
+				alert(`${target}의 생년월일이 유효하지 않습니다.\n입력된 생년월일이 현재 날짜 이후입니다.`);
+				birthInput.focus();
+				$("#paymentDiv").hide();
+				return false;
+			}
+			
+			// 선택된 탑승객의 타입과 생년월일 범위가 일치하는지 확인
+			
+			// 스케줄1 출발 날짜에 따른 연령 타입 확인
+			let calculatedAgeType1 = calculateAgeType(birthDate, stringToDate(testSch1DepartureDate));
+			
+			// 입력한 생년월일이 연령 타입에 부합하는지 확인
+			if (ageType != calculatedAgeType1) {
+				alert(`${target}의 생년월일이 유효하지 않습니다.\n입력된 생년월일은 ${calculatedAgeType1}에 해당합니다.`);
+				birthInput.focus();
+				$("#paymentDiv").hide();
+				return false;
+			}
+		
+			// 왕복인 경우
+			// 스케줄2 출발 날짜에 따른 연령 타입 확인
+			let calculatedAgeType2;
+			if (scheduleCount == 2) {
+				calculatedAgeType2 = calculateAgeType(birthDate, stringToDate(testSch2DepartureDate));
+				// 스케줄1과 스케줄2의 출발 날짜에 따른 연령 타입이 서로 다른 경우
+				if (calculatedAgeType1 != calculatedAgeType2) {
+					alert(`여정 2의 출발 날짜에는 ${target}의 유형이 ${calculatedAgeType2}(이)가 됩니다.\n항공권을 따로 예매해주시길 바랍니다.`);
+					birthInput.focus();
+					$("#paymentDiv").hide();
+					return false;
+				}
+			}
+			
+			// 해당 탑승객 정보		
+			passengerInfos.push(`${ageType}_${gender}_${name}_${birth}`);
+		}
+		
+		$("#paymentDiv").show();
+		window.scrollTo(0, document.body.scrollHeight);
+	});
+	
+	// 현재 예약자를 탑승객에 포함할 건지 선택하는 체크박스
+	// 선택 시 현재 로그인된 user의 회원 정보에서 받아옴
+	$("#checkCurrentUser").on("change", function() {
+	
+		let targetTr = $("#passenger1");
+		let genderM = targetTr.children().eq(1).children("input").eq(0);
+		let genderF = targetTr.children().eq(1).children("input").eq(1);
+		let name = targetTr.children().eq(2).children("input");
+		let birth = targetTr.children().eq(3).children("input");
+		
+		// 체크
+		if ($(this).is(":checked")) {
+			
+			$.ajax({
+				type: 'GET',
+				url: '/loginMemberInfo'
+			})
+			.done((res) => {
+				// 회원 정보 불러와서 데이터 넣기
+				if (res.gender == 'M') {
+					genderM.prop("checked", true);
+				} else {
+					genderF.prop("checked", true);
+				}
+				name.val(res.korName);
+				birth.val(res.birthDate);
+			})
+			.fail((error) => {
+				console.log(error);
+			});
+			
+		// 체크 해제
+		} else {
+			targetTr.children().eq(1).children("input").prop("checked", false);
+			name.val("");
+			birth.val("");
+		}
+		
+	});
+	
+	$("#kakaoPayImg").on("click", function() {
+		let ticket;
+		// 편도면
+		if (scheduleCount == 1) {
+			ticket = {
+				adultCount: adultCount,
+				childCount: childCount,
+				infantCount: infantCount,
+				scheduleId: scheduleId1,
+				seatGrade: seatGrade1,
+				seatNames: seatNames1,
+				price: price,
+				passengerInfos: passengerInfos,
+				totalAmount: price,
+				quantity: scheduleCount
+			}
+		// 왕복이면
+		} else {
+			ticket = {
+				adultCount: adultCount,
+				childCount: childCount,
+				infantCount: infantCount,
+				scheduleId: scheduleId1,
+				seatGrade: seatGrade1,
+				seatNames: seatNames1,
+				price: price,
+				scheduleId2: scheduleId2,
+				seatGrade2: seatGrade2,
+				seatNames2: seatNames2,
+				passengerInfos: passengerInfos,
+				price2: price2,
+				totalAmount: price + price2,
+				quantity: scheduleCount
+			}
+		}
+		console.log(ticket);
+		
+		$.ajax({
+			type: "POST",
+			url: "/payment/request",
+			contentType: "application/json; charset=UTF-8",
+			data: JSON.stringify(ticket),
+			dataType: "text" // 이거 하니까 "parsererror" 해결
+		})
+		.done((res) => {
+			location.href=`${res}`;
+		})
+		.fail((error) => {
+			console.log(error);
+		});
+	});
+	
+	$("#milesPayBtn").on("click", function() {
+		let ticket;
+		// 편도면
+		if (scheduleCount == 1) {
+			ticket = {
+				adultCount: adultCount,
+				childCount: childCount,
+				infantCount: infantCount,
+				scheduleId: scheduleId1,
+				seatGrade: seatGrade1,
+				seatNames: seatNames1,
+				milesPrice: milesPrice,
+				passengerInfos: passengerInfos
+			}
+		// 왕복이면
+		} else {
+			ticket = {
+				adultCount: adultCount,
+				childCount: childCount,
+				infantCount: infantCount,
+				scheduleId: scheduleId1,
+				seatGrade: seatGrade1,
+				seatNames: seatNames1,
+				milesPrice: milesPrice,
+				scheduleId2: scheduleId2,
+				seatGrade2: seatGrade2,
+				seatNames2: seatNames2,
+				passengerInfos: passengerInfos,
+				milesPrice2: milesPrice2
+			}
+		}
+		
+		$.ajax({
+			type: "POST",
+			url: "/payment/miles",
+			contentType: "application/json; charset=UTF-8",
+			data: JSON.stringify(ticket)
+		})
+		.done((res) => {
+			// 결제 실패
+			if (res.code == -1) {
+				alert(res.message);
+			// 결제 성공
+			} else {
+				alert(res.message);
+				location.href="/ticket/detail/" + res.data;
+			}
+		})
+		.fail((error) => {
+			console.log(error);
+		});
+	});
+	
+	$("input[name=\"paymentType\"]").on("change", function() {
+		if ($(this).is(":checked")) {
+			if ($(this).val() == 0) {
+				$("#kakaoPayDiv").show();
+				$("#milesPayDiv").hide();
+				
+			} else {
+				$("#kakaoPayDiv").hide();
+				$("#milesPayDiv").show();
+				
+			}
+		}
+	});
+});
+
+```
+</details>
+
+
+<details>
+<summary> 👉🏻 paymentSuccess.jsp </summary>
+  
+```java
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+<link rel="stylesheet" href="/css/payment.css">
+
+<!-- 결제 완료 페이지 -->
+
+<main class="d-flex flex-column">
+	<h2 class="page--title">항공권 예약</h2>
+	<hr>
+	<br>
+	
+	<div class="d-flex align-items-center flex-column" style="width: 100%;">
+		<h3 class="reserve--complete">예약이 완료되었습니다.</h3>
+		<div class="split--div"></div>
+		<div class="info--div">
+			<div class="d-flex flex-column align-items-center" style="width: 430px">
+				<ul class="info--ul">
+					<li>예약번호
+					<c:choose>
+						<%-- 왕복인 경우 --%>
+						<c:when test="${ticketList.size() == 2}">
+							<li>${ticketList.get(0).id} ㅣ ${ticketList.get(1).id}
+						</c:when>
+						<%-- 편도인 경우 --%>
+						<c:otherwise>
+							<li>${ticketList.get(0).id}
+						</c:otherwise>
+					</c:choose>
+				</ul>
+				
+				<ul class="info--ul">
+					<li>예약일자
+					<li>${ticketList.get(0).formatReservedDate()}
+				</ul>
+				
+				<ul class="info--ul">
+					<li>노선
+					<li>
+						${ticketList.get(0).departure}&nbsp;
+						<c:choose>
+							<c:when test="${ticketList.size() == 2}">
+								↔
+							</c:when>
+							<c:otherwise>
+								→
+							</c:otherwise>
+						</c:choose>
+						&nbsp;${ticketList.get(0).destination}
+					</li>
+				</ul>
+				
+				<ul class="info--ul">
+					<li>일정
+					<c:choose>
+						<%-- 왕복인 경우 --%>
+						<c:when test="${ticketList.size() == 2}">
+							<li>${ticketList.get(0).formatDepartureDate()} ~ ${ticketList.get(1).formatDepartureDate()}
+						</c:when>
+						<%-- 편도인 경우 --%>
+						<c:otherwise>
+							<li>${ticketList.get(0).formatDepartureDate()}
+						</c:otherwise>
+					</c:choose>
+				</ul>
+			
+				<ul class="info--ul">
+					<li>승객
+					<li>
+						성인${ticketList.get(0).adultCount}
+						<c:if test="${ticketList.get(0).childCount != 0}">
+							&nbsp;소아${ticketList.get(0).childCount}
+						</c:if>					
+						<c:if test="${ticketList.get(0).infantCount != 0}">
+							&nbsp;유아${ticketList.get(0).infantCount}
+						</c:if>
+					</li>
+				</ul>
+				
+				<ul class="info--ul">
+					<li>결제번호
+					<li>${ticketList.get(0).tid}
+				</ul>
+				
+				<ul class="info--ul">
+					 <li>결제금액
+					 <c:choose>
+					 	<c:when test="${ticketList.size() == 2}">
+							 <li><fmt:formatNumber value="${ticketList.get(0).amount + ticketList.get(1).amount}" pattern="#,###"/>원
+					 	</c:when>
+					 	<c:otherwise>
+							 <li><fmt:formatNumber value="${ticketList.get(0).amount}" pattern="#,###"/>원
+					 	</c:otherwise>
+					 </c:choose>
+				</ul>
+	
+			</div>
+		</div>
+		
+		<button class="list--btn" onclick="location.href='/ticket/list/1';">
+			<ul class="d-flex justify-content-center" style="margin: 0;">
+				<li><span class="material-symbols-outlined" style="font-size: 23px; margin-right: 4px; margin-top: 2px;">inventory</span>
+				<li style="font-size: 16px;">예약 내역 조회
+			</ul>
+		</button>
+
+	</div>
+
+</main>
+
+<script>
+	$(document).ready(function() {
+		if ($(".destination--departure").width() > $(".info--ul").eq(0).width()) {
+			$(".split--div").css("width", $(".destination--departure").width() + 30)
+		} else {
+			$(".split--div").css("width", $(".info--ul").eq(0).width() + 30)
+		}
+		
+	});
+</script>
+
+<input type="hidden" name="menuName" id="menuName" value="항공권 예약">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+<br>
+
+### 6️⃣ 항공권 예약 - 환불
+💬 *출발 일자 기준으로 해당 티켓의 일수와 국제선, 국내선 여부를 확인하고 성인 1인 기준 환불 수수료 발생*
+
+<table border="0" >
+    <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/754bb0d8-705b-4c3f-8916-c97c8c35d837"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/17945c65-84fa-4da4-856d-14cf994ac92c"> </img></td>
+   </tr>
+</table>
+
+<details>
+<summary> 👉🏻 refundInfo.jsp  </summary>
+  
+```java
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+<!-- 항공권 환불 안내 페이지 -->
+
+<main class="d-flex flex-column">
+	<h2 class="page--title">항공권 환불 안내</h2>
+	<hr>
+	<br>
+	
+	<div class="d-flex flex-column align-items-center" style="width: 100%;">
+		<div style="width: 900px;">
+			<h4 class="middle--title">
+				<span class="material-symbols-outlined" style="font-size: 32px;">attach_money</span>
+				<span>국내선 환불 수수료</span>
+			</h4>
+			<table border="1" id="feeTable1" class="list--table">
+				<thead>
+					<tr>
+						<th>출발일 기준 환불 신청일</th>
+						<th>금액</th>
+					</tr>
+				</thead>
+				<tbody>
+					<c:forEach var="refundFee" items="${refundFeeList1}">
+						<tr>
+							<td>전체</td>
+							<td>${refundFee.formatFee()}원</td>
+						</tr>
+					</c:forEach>
+				</tbody>
+			</table>
+			<p class="age--type--p">
+				소아는 성인 수수료의 ${Define.childPriceRate()}% 만큼 책정됩니다.
+				<br>
+				유아는 수수료를 지불하지 않습니다.
+			</p>
+			<h5 class="no--fee">면제 대상</h5>
+			<ul class="no--fee--ul">
+				<li>고객 사정에 의한 환불이 아닌 경우
+			</ul>
+			<br><br>
+			<hr style="width: 1000px; margin-left: -50px;">
+			<br><br>
+			<h4 class="middle--title">
+				<span class="material-symbols-outlined" style="font-size: 32px;">attach_money</span>
+				<span>국제선 환불 수수료</span>
+			</h4>
+			<table border="1" id="feeTable1" class="list--table">
+				<thead>
+					<tr>
+						<th>출발일 기준 환불 신청일</th>
+						<th>금액</th>
+					</tr>
+				</thead>
+				<tbody>
+					<c:forEach var="refundFee" items="${refundFeeList2}">
+						<tr>
+							<td>${refundFee.criterion}일 이전</td>
+							<td>${refundFee.formatFee()}원</td>
+						</tr>
+					</c:forEach>
+				</tbody>
+			</table>
+			<p class="age--type--p">
+				소아는 성인 수수료의 ${Define.childPriceRate()}% 만큼 책정됩니다.
+				<br>
+				유아는 수수료를 지불하지 않습니다.
+			</p>
+			<h5 class="no--fee">면제 대상</h5>
+			<ul class="no--fee--ul">
+				<li>출발일 기준 90일 이전 환불하는 한국 출발 국제선 항공권인 경우
+				<li>고객 사정에 의한 환불이 아닌 경우
+			</ul>
+		</div>
+	</div>
+
+</main>
+
+<input type="hidden" name="menuName" id="menuName" value="항공권 환불 안내">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+
+```
+</details>
+
+<br>
+
+### 7️⃣ 기내 서비스
+💬 *운항 시간 및 노선에 따른 기내 서비스 조회*
+
+<table border="0" >
+    <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/57195af3-da62-4c59-8174-b5b48a1e5efa"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/12ab3500-e734-4160-829f-68bc5d791d63"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/a2367f8c-ee7c-4b68-8b09-26cdd03d7a03"> </img></td>
+   </tr>
+</table>
+
+<details>
+<summary> 👉🏻 inFlightSvSearch.jsp  </summary>
+  
+```java
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+<div>
+	<main>
+		<div class="inFlightSvSearch--header--wrap">
+			<h2 class="page--title">기내 서비스 조회</h2>
+			<p class="page--title--description">출/도착지를 입력하여 기내 서비스 상세 정보를 확인해 보세요.</p>
+			<hr>
+			<br>
+		</div>
+
+		<div class="service--head--img">
+			<img alt="" src="/images/in_flight/inFlightServiceSearch.png" style="width: 1170px; height: 450px;">
+		</div>
+
+		<div class="modal--all--btn--div">
+			<button type="button" id="modal--departure--btn--id" class="all--btn--class" data-toggle="modal" data-target="#start">출발지</button>
+			<span class="material-symbols-outlined" style="color: #4c4c4c; font-size: 28px; cursor: pointer;" onclick="changeValue()">swap_horiz</span>
+			<button type="button" id="modal--destination--btn--id" class="all--btn--class" data-toggle="modal" data-target="#arrival">도착지</button>
+			<button type="button" id="modal--select--btn--id" class="search--btn--class">기내 서비스 조회<span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 25px; margin-top: 3px;">search</span></button>
+		</div>
+		<!-- The Modal -->
+		<div class="modal fade" id="start" style="z-index: 1050;" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+
+					<div class="modal-header">
+						<h4 class="modal-title">출발지 검색</h4>
+						<button type="button" class="close" data-dismiss="modal">×</button>
+					</div>
+
+					<div class="modal-body">
+						<input type="text" autocomplete="off" id="departure" name="departure" placeholder="도시, 공항 검색">
+						<div class="rel--search">
+							<ul class="pop--rel--keyword">
+							</ul>
+						</div>
+					</div>
+
+					<!-- Modal footer -->
+					<div class="modal-footer">
+						<div class="modal--all--region">
+							<a data-toggle="modal" href="#all--departure--airport--search" class="departure--button all--airport btn btn--primary" style="width: 150px;">모든 지역 보기</a>
+						</div>
+						<div class="modal--cancel--btn">
+							<button type="button" id="start--modal--btn" class="btn btn--primary" data-dismiss="modal">확인</button>
+							<button type="button" class="btn btn--danger" data-dismiss="modal" style="background-color: gray" >닫기</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- 출발지 전체 공항 조회 모달 -->
+		<div class="modal fade header--modal all--departure--airport--modal" id="all--departure--airport--search" style="z-index: 1060;">
+			<div class="modal-dialog">
+				<div class="modal-content" style="width: 498.4px; height: 640px;">
+					<div class="modal--title--div" style="display: flex; justify-content: space-between; padding: 25px; border-bottom: 1px solid #ebebeb">
+						<h4 class="modal--title">출발지 선택</h4>
+						<button class="close--button close" data-dismiss="modal" aria-hidden="true">
+							<span class="material-symbols-outlined">close</span>
+						</button>
+					</div>
+					<div class="modal-body d-flex" style="flex-direction: row;">
+
+						<!-- 지역 목록 -->
+						<ul style="min-width: 210px; margin: 0 20px 0 0">
+							<c:forEach var="r" items="${regionList}">
+								<li class="departure--region--li">${r.region}</li>
+							</c:forEach>
+						</ul>
+
+						<!-- 지역을 선택하면 취항지 불러오기 -->
+						<div style="width: 100%;">
+							<h5 style="margin: 0">취항지</h5>
+							<hr style="margin: 10px 0 20px;">
+							<ul class="departure--airport--ul">
+							</ul>
+						</div>
+
+					</div>
+					<div class="modal-footer">
+						<div class="modal--cancel--btn">
+							<button type="button" id="start--modal--btn modal--start--btn" class="btn btn--primary" data-dismiss="modal" style="text-align: right;">확인</button>
+							<button type="button" class="btn btn--danger" data-dismiss="modal" style="background-color: gray">닫기</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal fade" id="arrival" style="z-index: 1050;" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+
+					<div class="modal-header">
+						<h4 class="modal-title">도착지 검색</h4>
+						<button type="button" class="close" data-dismiss="modal">×</button>
+					</div>
+
+					<div class="modal-body">
+						<input type="text" autocomplete="off" name="destination" id="destination" placeholder="도시, 공항 검색">
+						<div class="rel--search">
+							<ul class="pop--rel--keyword">
+							</ul>
+						</div>
+					</div>
+
+					<div class="modal-footer">
+						<div class="modal--all--region">
+							<a data-toggle="modal" href="#all--destination--airport--search" class="destination--button all--airport btn btn--primary" style="width: 150px;">모든 지역 보기</a>
+						</div>
+						<div class="modal--cancel--btn">
+							<button type="button" id="arrival--modal--btn" class="btn btn--primary" data-dismiss="modal">확인</button>
+							<button type="button" class="btn btn--danger" style="background-color: gray" data-dismiss="modal">닫기</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- 도착지 전체 공항 조회 모달 -->
+		<div class="modal fade header--modal all--destination--airport--modal" id="all--destination--airport--search" style="z-index: 1060;">
+			<div class="modal-dialog">
+				<div class="modal-content" style="width: 498.4px; height: 640px;">
+					<div class="modal--title--div" style="display: flex; justify-content: space-between; padding: 25px; border-bottom: 1px solid #ebebeb">
+						<h4 class="modal--title">도착지 선택</h4>
+						<button class="close--button close" data-dismiss="modal" aria-hidden="true">
+							<span class="material-symbols-outlined">close</span>
+						</button>
+					</div>
+					<div class="modal-body d-flex" style="flex-direction: row;">
+
+						<!-- 지역 목록 -->
+						<ul style="min-width: 210px; margin: 0 20px 0 0">
+							<c:forEach var="r" items="${regionList}">
+								<li class="destination--region--li">${r.region}</li>
+							</c:forEach>
+						</ul>
+
+						<!-- 지역을 선택하면 취항지 불러오기 -->
+						<div style="width: 100%;">
+							<h5 style="margin: 0">취항지</h5>
+							<hr style="margin: 10px 0 20px;">
+							<ul class="destination--airport--ul">
+							</ul>
+						</div>
+
+					</div>
+					<div class="modal-footer">
+						<div class="modal--cancel--btn">
+							<button type="button" id="arrival--modal--btn" class="btn btn--primary" data-dismiss="modal" style="text-align: right;">확인</button>
+							<button type="button" class="btn btn--danger" style="background-color: gray;" data-dismiss="modal">닫기</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div id="destination--res--wrap"></div>
+
+		<script src="/js/inFlightSvSearch.js"></script>
+	</main>
+
+</div>
+
+<input type="hidden" name="menuName" id="menuName" value="기내 서비스 조회">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 inFlightServiceSpecial.jsp  </summary>
+  
+```java
+
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+
+
+<div>
+	<main>
+		<h2 class="page--title">특별 기내식</h2>
+		<hr>
+		<br>
+		<input type="hidden" name="memberId" value="memberId">
+
+		<div class="inFlightMeals--option--wrap">
+			<select id="inFlightMeals--option">
+				<c:forEach var="flightMeals" items="${flightMeals}" varStatus="status">
+					<c:if test="${status.index>0}">
+						<option value="${flightMeals.name}">${flightMeals.name}</option>
+					</c:if>
+				</c:forEach>
+			</select>
+		</div>
+
+		<div id="inFlightMeals--image">
+			<img id="meals--image" style="width: 1100px; height: 700px;" src="/images/in_flight/${inFlightMeals.get(0).image}">
+		</div>
+		<div id="inFlightMeals--description">
+			<div>${inFlightMeals.get(0).ifmName} : ${inFlightMeals.get(0).ifmDescription}</div>
+		</div>
+
+		<div id="inFlightMeals--details">
+			<c:forEach var="inFlightMeals" items="${inFlightMeals}">
+				<div class="detail--wrap">
+					<span class="inFlightMeals--ifmdName--content">${inFlightMeals.ifmdName}</span>
+					<p class="inFlightMeals--imfdDescription--content">${inFlightMeals.ifmdDescription}</p>
+				</div>
+			</c:forEach>
+
+		</div>
+
+
+	</main>
+
+	<script src="/js/inFlightServiceSpecial.js">
+		
+	</script>
+
+</div>
+<input type="hidden" name="menuName" id="menuName" value="특별 기내식">
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 inFlightSvSpecialRequest.jsp  </summary>
+  
+```java
+
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+
+
+<main>
+
+	<div>
+		<h2 class="page--title">특별 기내식 신청</h2>
+		<p class="page--title--description">특별 기내식을 신청하지 않으시면 기본 기내식이 제공됩니다.</p>
+		<hr>
+		<br>
+
+		<div id="inFlight--arrival">
+			<div>
+				<h3 style="margin-bottom: 10px;">출발 일정</h3>
+			</div>
+			<div class="inFlightSv--selectBox--wrap">
+				<!-- db 안에 들어있는 departureDate는 format 전의 값이니까 2023/05/18 -> 2023년05월18일 -->
+				<select name="modal--name--arrivaldate" id="modal--id--arrivaldate">
+					<c:forEach var="inFlightServiceResponseDtos" items="${inFlightServiceResponseDtos}">
+						<option value="${inFlightServiceResponseDtos.ticketId}_${inFlightServiceResponseDtos.seatCount}" id="arrival--option">${inFlightServiceResponseDtos.ticketId} ㅣ ${inFlightServiceResponseDtos.departure}→${inFlightServiceResponseDtos.destination}
+							${inFlightServiceResponseDtos.departureDateFormat()}</option>
+					</c:forEach>
+				</select> <br>
+			</div>
+		</div>
+
+		<form action="#">
+			<table border="1">
+				<tr>
+					<th>특별 기내식 종류</th>
+					<th>특별 기내식 상세</th>
+					<th>수량</th>
+				</tr>
+
+				<tr>
+					<td style="text-align: center;">유아식 및 아동식</td>
+					<td><c:forEach var="babyMeal" items="${babyMeal}" varStatus="status">
+							<input type="radio" class="radio--ifmd" name="babyMeal" id="babyMeal--label${status.index}" value="${babyMeal.id}">
+							<label for="babyMeal--label${status.index}">${babyMeal.name}</label>
+							<br>
+						</c:forEach></td>
+					<td>
+						<div id="amount--count">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountMinus(1)">remove</span>
+							</div>
+							<input type="text" class="seat--count--input" id="seat--count--input1" name="amount1" value="0" readonly="readonly" style="width: 50px;">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountPlus(1)">add</span>
+							</div>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td style="text-align: center;">야채식</td>
+					<td><c:forEach var="veganMeal" items="${veganMeal}" varStatus="status">
+							<input type="radio" class="radio--ifmd" name="veganMeal" id="veganMeal--label${status.index}" value="${veganMeal.id}">
+							<label for="veganMeal--label${status.index}">${veganMeal.name}</label>
+							<br>
+						</c:forEach></td>
+					<td>
+						<div id="amount--count">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountMinus(2)">remove</span>
+							</div>
+							<input type="text" class="seat--count--input" id="seat--count--input2" name="amount2" value="0" readonly="readonly" style="width: 50px;">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountPlus(2)">add</span>
+							</div>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td style="text-align: center;">식사 조절식</td>
+					<td><c:forEach var="lowfatMeal" items="${lowfatMeal}" varStatus="status">
+							<input type="radio" class="radio--ifmd" name="lowfatMeal" id="lowfatMeal--label${status.index}" value="${lowfatMeal.id}">
+							<label for="lowfatMeal--label${status.index}">${lowfatMeal.name}</label>
+							<br>
+						</c:forEach></td>
+					<td>
+						<div id="amount--count">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountMinus(3)">remove</span>
+							</div>
+							<input type="text" class="seat--count--input" id="seat--count--input3" name="amount3" value="0" readonly="readonly" style="width: 50px;">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountPlus(3)">add</span>
+							</div>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td style="text-align: center;">종교식</td>
+					<td><c:forEach var="religionMeal" items="${religionMeal}" varStatus="status">
+							<input type="radio" class="radio--ifmd" name="religionMeal" id="religionMeal--label${status.index}" value="${religionMeal.id}">
+							<label for="religionMeal--label${status.index}">${religionMeal.name}</label>
+							<br>
+						</c:forEach></td>
+					<td>
+						<div id="amount--count">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountMinus(4)">remove</span>
+							</div>
+							<input type="text" class="seat--count--input" id="seat--count--input4" name="amount4" value="0" readonly="readonly" style="width: 50px;">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountPlus(4)">add</span>
+							</div>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<td style="text-align: center;">기타 특별식</td>
+					<td><c:forEach var="etcMeal" items="${etcMeal}" varStatus="status">
+							<input type="radio" class="radio--ifmd" name="etcMeal" id="etcMeal--label${status.index}" value="${etcMeal.id}">
+							<label for="etcMeal--label${status.index}">${etcMeal.name}</label>
+							<br>
+						</c:forEach></td>
+					<td>
+						<div id="amount--count">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountMinus(5)">remove</span>
+							</div>
+							<input type="text" class="seat--count--input" id="seat--count--input5" name="amount5" value="0" readonly="readonly" style="width: 50px;">
+							<div class="inflightSv--amount--wrap">
+								<span class="material-symbols-outlined symbol" onclick="seatCountPlus(5)">add</span>
+							</div>
+						</div>
+					</td>
+				</tr>
+			</table>
+			
+			<div>
+				<button type="button" id="inflightmeal--request" class="btn--primary">신청 완료</button>
+				<button type="button" onclick="location.href='/inFlightService/inFlightServiceSpecial'" class="page--move">특별 기내식 페이지</button>
+			</div>
+		</form>
+	</div>
+</main>
+
+<script src="/js/inFlightServiceSpecial.js">
+	
+</script>
+
+<input type="hidden" name="menuName" id="menuName" value="특별 기내식 신청">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 myServiceReq.jsp  </summary>
+  
+```java
+
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+
+<main>
+	<div>
+		<h2 class="page--title">특별 기내식 신청 내역</h2>
+		<hr>
+		<br>
+
+		<div>
+			<table>
+
+				<tr>
+					<th>티켓 번호</th>
+					<th>출발지 → 도착지</th>
+					<th>출발 날짜</th>
+					<th>신청 특별 기내식 종류</th>
+					<th>수량</th>
+				</tr>
+
+				<c:choose>
+					<c:when test="${specialMealResponseDtos.size() != 0}">
+						<c:forEach var="specialMealResponseDtos" items="${specialMealResponseDtos}">
+							<form action="/inFlightService/myReqServiceDelete?id=${specialMealResponseDtos.rmId}" method="post">
+								<input type="hidden" name="id" value="${specialMealResponseDtos.rmId}">
+								<tr>
+									<td>${specialMealResponseDtos.ticketId}</td>
+									<td>${specialMealResponseDtos.departure}->${specialMealResponseDtos.destination}</td>
+									<td>${specialMealResponseDtos.departureDateFormat()}</td>
+									<td>${specialMealResponseDtos.name}</td>
+									<td>${specialMealResponseDtos.rmAmount}개</td>
+									<td><button type="submit" class="btn btn--danger" onclick="confirm('정말 취소하시겠습니까?')">신청 취소</button></td>
+								</tr>
+							</form>
+						</c:forEach>
+					</c:when>
+
+					<c:otherwise>
+						<tr>
+							<td><p>신청한 내역이 없습니다.</p></td>
+						</tr>
+					</c:otherwise>
+				</c:choose>
+			</table>
+
+
+			<div class="myServiceReq--btn--wrap">
+				<a class="btn btn--primary" href="/inFlightService/inFlightSpecialReq">특별 기내식 신청 페이지로 이동</a>
+			</div>
+
+		</div>
+	</div>
+	<input type="hidden" name="menuName" id="menuName" value="특별 기내식 신청 내역">
+</main>
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 inFlightSvSearch.js  </summary>
+  
+```java
+
+
+$("#start").on("click", function() {
+	$("#departure")
+		.on(
+			"keyup focus change",
+			function() {
+				let searchName = $("#departure").val().replaceAll(" ", "");
+				$("#departure").val(searchName);
+
+				if (searchName == "") {
+					$(".pop--rel--keyword").empty();
+					return;
+				} else if (searchName.indexOf("\\") != -1) {
+					$(".pop--rel--keyword").empty();
+					let el = $("<li>검색 결과가 존재하지 않습니다.</li>");
+
+					$(".pop--rel--keyword").append(el);
+					return;
+				}
+
+				$.ajax({
+					type: "GET",
+					url: `/search?name=${searchName}`,
+					contentType: 'application/json; charset=utf-8'
+				}).done(function(res) {
+					$(".pop--rel--keyword").empty();
+
+					if (res.length == 0) {
+						let el = $("<li class='search--airport--li'>검색 결과가 존재하지 않습니다.</li>");
+						$(".pop--rel--keyword").append(el);
+					} else {
+						for (let i = 0; i < res.length; i++) {
+							let el = $("<li onclick=\"insertAutoComplete(" + i + ", 'departure');\">");
+							el.addClass("departure--airport--li");
+							el.append(res[i].name);
+							$(".pop--rel--keyword").append(el);
+						}
+					}
+				}).fail(function(error) {
+					console.log(error);
+				});
+			});
+
+});
+
+
+
+$("#destination").on("click", function() {
+	$("#destination")
+		.on(
+			"keyup focus change",
+			function() {
+				let searchName = $("#destination").val().replaceAll(" ", "");
+				$("#destination").val(searchName);
+
+				if (searchName == "") {
+					$(".pop--rel--keyword").empty();
+					return;
+				} else if (searchName.indexOf("\\") != -1) {
+					$(".pop--rel--keyword").empty();
+					let el = $("<li>검색 결과가 존재하지 않습니다.</li>");
+					$(".pop--rel--keyword").append(el);
+					return;
+				}
+
+				$.ajax({
+					type: "GET",
+					url: `/search?name=${searchName}`,
+					contentType: 'application/json; charset=utf-8'
+				}).done(function(res) {
+					$(".pop--rel--keyword").empty();
+
+					if (res.length == 0) {
+						let el = $("<li>검색 결과가 존재하지 않습니다.</li>");
+						$(".pop--rel--keyword").append(el);
+					} else {
+						for (let i = 0; i < res.length; i++) {
+							let el = $("<li onclick=\"insertAutoComplete(" + i + ", 'destination');\">");
+							el.addClass("destination--airport--li");
+							el.append(res[i].name);
+							$(".pop--rel--keyword").append(el);
+						}
+					}
+				}).fail(function(error) {
+					console.log(error);
+				});
+			});
+
+});
+
+
+function insertAutoComplete(i, target) {
+	let liValue = $(`.${target}--airport--li`).eq(i).text();
+	$(`#${target}`).val(liValue);
+	$(`.${target}--airport--li`).hide();
+}
+
+$("#start--modal--btn").on("click", function() {
+	let departureVal = $("#departure").val();
+	$("#modal--departure--btn--id").text(departureVal);
+});
+
+
+$("#arrival--modal--btn").on("click", function() {
+	let destinationVal = $("#destination").val();
+	$("#modal--destination--btn--id").text(destinationVal);
+});
+
+/* 기내 서비스 조회 버튼 클릭 시 ajax */
+/* 노선 정보를 갖고 와서 해야 함. */
+$("#modal--select--btn--id").on("click", function() {
+	let destination = $("input[name=destination]").val();
+	let departure = $("input[name=departure]").val();
+	$("#destination--res--id").empty();
+
+	$.ajax({
+		type: "GET",
+		url: `/searchRoute?destination=${destination}&departure=${departure}`,
+		contentType: 'application/json; charset=utf-8'
+	}).done(function(data) {
+		// json 형식 받고 --> js object 
+		console.log(data);
+
+		if (data.statusCode == 400) {
+			alert("노선 정보가 없습니다.");
+			window.location.reload();
+		} else {
+			/*let destinationTitle = $("#destination--res--title");
+			let destinationImg = $("#destination--res--img");
+			let destinationContent = $("#destination--res--content");*/
+			let destinationWrap = $("#destination--res--wrap");
+			for (let i = 0; i < data.length; i++) {
+				let destinationDivTag = $("<div>");
+				destinationDivTag.attr("class", "destination--div--wrap")
+				let destinationImg = $("<div>");
+				let destinationContent = $("<div>");
+				let titleDataTag = $("<div>");
+				titleDataTag.attr("class", "title--data--tag");
+				
+				let titleImageTag = $("<img>");
+				titleImageTag.attr("src", "/images/in_flight/"+data[i].iconImage);
+				titleImageTag.attr("style", "width: 30px; height: 30px;");
+				/*titleImageTag.attr("class", "titleImageTag--class");*/
+				titleDataTag.append(titleImageTag);
+				
+				let contnetDataTag = $("<div>");
+				contnetDataTag.attr("class", "content--data--tag");
+				
+				
+				destinationImg.attr("class", "destination--res--img");
+				destinationContent.attr("class", "destination--res--content");
+
+				let imgNode = $("<img>");
+				imgNode.attr("src", "/images/in_flight/" + data[i].detailImage);
+				imgNode.attr("style", "width: 500px; height: 300px;");
+
+				destinationImg.append(imgNode);
+				titleDataTag.append(data[i].name);
+				contnetDataTag.append(data[i].description);
+				destinationContent.append(titleDataTag);
+				destinationContent.append(contnetDataTag);
+				
+				destinationDivTag.append(destinationImg);
+				destinationDivTag.append(destinationContent);
+				destinationWrap.append(destinationDivTag);
+			}
+		}
+
+	}).fail(function(error) {
+		console.log(error);
+	});
+})
+
+// 전체 공항 조회 버튼
+$(".all--departure--airport--modal").on("click", function() {
+	$(".all--departure--airport--modal").addClass("depa");
+});
+
+$(".all--destination--airport--modal").on("click", function() {
+	$(".all--destination--airport--modal").addClass("dest");
+});
+
+
+
+// 지역 선택하면 해당하는 취항지 출력
+$(".departure--region--li").on("click", function() {
+	$(this).addClass("region--li--selected");
+	$(this).siblings().removeClass("region--li--selected");
+
+	let region = $(this).text();
+	$.ajax({
+		type: "GET",
+		url: `/airport/list?region=${region}`,
+		contentType: "application/json; charset=UTF-8"
+
+	}).done((res) => {
+		$(".departure--airport--ul").empty();
+
+		if ($(".all--departure--airport--modal").is(".depa")) {
+			for (let i = 0; i < res.length; i++) {
+				let el = $("<li onclick=\"insertDepartureAirportClass(" + i + ");\">");
+				el.addClass("departure--airport--li--class");
+				el.append(res[i].name);
+				$(".departure--airport--ul").append(el);
+				console.log(res[i].name);
+			}
+		}
+	}).fail((error) => {
+		console.log(error);
+	});
+
+});
+
+
+$(".destination--region--li").on("click", function() {
+	$(this).addClass("region--li--selected");
+	$(this).siblings().removeClass("region--li--selected");
+
+	let region = $(this).text();
+	$.ajax({
+		type: "GET",
+		url: `/airport/list?region=${region}`,
+		contentType: "application/json; charset=UTF-8"
+
+	}).done((res) => {
+		$(".destination--airport--ul").empty();
+
+		if ($(".all--destination--airport--modal").is(".dest")) {
+			for (let i = 0; i < res.length; i++) {
+				let el = $("<li onclick=\"insertDestinationAirportClass(" + i + ");\">");
+				el.addClass("destination--airport--li--class");
+				el.append(res[i].name);
+				$(".destination--airport--ul").append(el);
+			}
+		}
+
+	}).fail((error) => {
+		console.log(error);
+	});
+
+});
+
+
+function insertDepartureAirportClass(i) {
+	let liValue = $(`.departure--airport--li--class`).eq(i).text();
+	$(`.departure--airport--li--class`).eq(i).addClass("departure--region--li--selected");
+	$(`.departure--airport--li--class`).eq(i).siblings().removeClass("departure--region--li--selected");
+	$(`#departure`).val(liValue);
+}
+
+function insertDepartureAirport(i) {
+	let liValue = $(`.departure--airport--li`).eq(i).text();
+	$(`.departure--airport--li`).eq(i).addClass("departure--region--li--selected");
+	$(`.departure--airport--li`).eq(i).siblings().removeClass("departure--region--li--selected");
+	$(`#departure`).val(liValue);
+}
+
+function insertDestinationAirport(i) {
+	let liValue = $(`.destination--airport--li`).eq(i).text();
+	$(`.destination--airport--li`).eq(i).addClass("destination--region--li--selected");
+	$(`.destination--airport--li`).eq(i).siblings().removeClass("destination--region--li--selected");
+	$(`#destination`).val(liValue);
+}
+function insertDestinationAirportClass(i) {
+	let liValue = $(`.destination--airport--li--class`).eq(i).text();
+	$(`.destination--airport--li--class`).eq(i).addClass("destination--region--li--selected");
+	$(`.destination--airport--li--class`).eq(i).siblings().removeClass("destination--region--li--selected");
+	$(`#destination`).val(liValue);
+}
+
+function changeValue() {
+	let departure = $("#modal--departure--btn--id");
+	let destination = $("#modal--destination--btn--id");
+	let departureValue = $("#modal--departure--btn--id").text();
+	let destinationValue = $("#modal--destination--btn--id").text();
+	let destinationInputTag = $("#destination");
+	let departureInputTag = $("#departure");
+	let tempValue;
+	tempValue = departureValue;
+	departureInputTag.val(destinationValue);
+	destinationInputTag.val(tempValue);
+	departure.text(destinationValue);
+	destination.text(tempValue);
+};
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 inFlightServiceSpecial.js  </summary>
+  
+```java
+
+
+$("#start").on("click", function() {
+	$("#departure")
+		.on(
+			"keyup focus change",
+			function() {
+				let searchName = $("#departure").val().replaceAll(" ", "");
+				$("#departure").val(searchName);
+
+				if (searchName == "") {
+					$(".pop--rel--keyword").empty();
+					return;
+				} else if (searchName.indexOf("\\") != -1) {
+					$(".pop--rel--keyword").empty();
+					let el = $("<li>검색 결과가 존재하지 않습니다.</li>");
+
+					$(".pop--rel--keyword").append(el);
+					return;
+				}
+
+				$.ajax({
+					type: "GET",
+					url: `/search?name=${searchName}`,
+					contentType: 'application/json; charset=utf-8'
+				}).done(function(res) {
+					$(".pop--rel--keyword").empty();
+
+					if (res.length == 0) {
+						let el = $("<li class='search--airport--li'>검색 결과가 존재하지 않습니다.</li>");
+						$(".pop--rel--keyword").append(el);
+					} else {
+						for (let i = 0; i < res.length; i++) {
+							let el = $("<li onclick=\"insertAutoComplete(" + i + ", 'departure');\">");
+							el.addClass("departure--airport--li");
+							el.append(res[i].name);
+							$(".pop--rel--keyword").append(el);
+						}
+					}
+				}).fail(function(error) {
+					console.log(error);
+				});
+			});
+
+});
+
+
+
+$("#destination").on("click", function() {
+	$("#destination")
+		.on(
+			"keyup focus change",
+			function() {
+				let searchName = $("#destination").val().replaceAll(" ", "");
+				$("#destination").val(searchName);
+
+				if (searchName == "") {
+					$(".pop--rel--keyword").empty();
+					return;
+				} else if (searchName.indexOf("\\") != -1) {
+					$(".pop--rel--keyword").empty();
+					let el = $("<li>검색 결과가 존재하지 않습니다.</li>");
+					$(".pop--rel--keyword").append(el);
+					return;
+				}
+
+				$.ajax({
+					type: "GET",
+					url: `/search?name=${searchName}`,
+					contentType: 'application/json; charset=utf-8'
+				}).done(function(res) {
+					$(".pop--rel--keyword").empty();
+
+					if (res.length == 0) {
+						let el = $("<li>검색 결과가 존재하지 않습니다.</li>");
+						$(".pop--rel--keyword").append(el);
+					} else {
+						for (let i = 0; i < res.length; i++) {
+							let el = $("<li onclick=\"insertAutoComplete(" + i + ", 'destination');\">");
+							el.addClass("destination--airport--li");
+							el.append(res[i].name);
+							$(".pop--rel--keyword").append(el);
+						}
+					}
+				}).fail(function(error) {
+					console.log(error);
+				});
+			});
+
+});
+
+
+function insertAutoComplete(i, target) {
+	let liValue = $(`.${target}--airport--li`).eq(i).text();
+	$(`#${target}`).val(liValue);
+	$(`.${target}--airport--li`).hide();
+}
+
+$("#start--modal--btn").on("click", function() {
+	let departureVal = $("#departure").val();
+	$("#modal--departure--btn--id").text(departureVal);
+});
+
+
+$("#arrival--modal--btn").on("click", function() {
+	let destinationVal = $("#destination").val();
+	$("#modal--destination--btn--id").text(destinationVal);
+});
+
+/* 기내 서비스 조회 버튼 클릭 시 ajax */
+/* 노선 정보를 갖고 와서 해야 함. */
+$("#modal--select--btn--id").on("click", function() {
+	let destination = $("input[name=destination]").val();
+	let departure = $("input[name=departure]").val();
+	$("#destination--res--id").empty();
+
+	$.ajax({
+		type: "GET",
+		url: `/searchRoute?destination=${destination}&departure=${departure}`,
+		contentType: 'application/json; charset=utf-8'
+	}).done(function(data) {
+		// json 형식 받고 --> js object 
+		console.log(data);
+
+		if (data.statusCode == 400) {
+			alert("노선 정보가 없습니다.");
+			window.location.reload();
+		} else {
+			/*let destinationTitle = $("#destination--res--title");
+			let destinationImg = $("#destination--res--img");
+			let destinationContent = $("#destination--res--content");*/
+			let destinationWrap = $("#destination--res--wrap");
+			for (let i = 0; i < data.length; i++) {
+				let destinationDivTag = $("<div>");
+				destinationDivTag.attr("class", "destination--div--wrap")
+				let destinationImg = $("<div>");
+				let destinationContent = $("<div>");
+				let titleDataTag = $("<div>");
+				titleDataTag.attr("class", "title--data--tag");
+				
+				let titleImageTag = $("<img>");
+				titleImageTag.attr("src", "/images/in_flight/"+data[i].iconImage);
+				titleImageTag.attr("style", "width: 30px; height: 30px;");
+				/*titleImageTag.attr("class", "titleImageTag--class");*/
+				titleDataTag.append(titleImageTag);
+				
+				let contnetDataTag = $("<div>");
+				contnetDataTag.attr("class", "content--data--tag");
+				
+				
+				destinationImg.attr("class", "destination--res--img");
+				destinationContent.attr("class", "destination--res--content");
+
+				let imgNode = $("<img>");
+				imgNode.attr("src", "/images/in_flight/" + data[i].detailImage);
+				imgNode.attr("style", "width: 500px; height: 300px;");
+
+				destinationImg.append(imgNode);
+				titleDataTag.append(data[i].name);
+				contnetDataTag.append(data[i].description);
+				destinationContent.append(titleDataTag);
+				destinationContent.append(contnetDataTag);
+				
+				destinationDivTag.append(destinationImg);
+				destinationDivTag.append(destinationContent);
+				destinationWrap.append(destinationDivTag);
+			}
+		}
+
+	}).fail(function(error) {
+		console.log(error);
+	});
+})
+
+// 전체 공항 조회 버튼
+$(".all--departure--airport--modal").on("click", function() {
+	$(".all--departure--airport--modal").addClass("depa");
+});
+
+$(".all--destination--airport--modal").on("click", function() {
+	$(".all--destination--airport--modal").addClass("dest");
+});
+
+
+
+// 지역 선택하면 해당하는 취항지 출력
+$(".departure--region--li").on("click", function() {
+	$(this).addClass("region--li--selected");
+	$(this).siblings().removeClass("region--li--selected");
+
+	let region = $(this).text();
+	$.ajax({
+		type: "GET",
+		url: `/airport/list?region=${region}`,
+		contentType: "application/json; charset=UTF-8"
+
+	}).done((res) => {
+		$(".departure--airport--ul").empty();
+
+		if ($(".all--departure--airport--modal").is(".depa")) {
+			for (let i = 0; i < res.length; i++) {
+				let el = $("<li onclick=\"insertDepartureAirportClass(" + i + ");\">");
+				el.addClass("departure--airport--li--class");
+				el.append(res[i].name);
+				$(".departure--airport--ul").append(el);
+				console.log(res[i].name);
+			}
+		}
+	}).fail((error) => {
+		console.log(error);
+	});
+
+});
+
+
+$(".destination--region--li").on("click", function() {
+	$(this).addClass("region--li--selected");
+	$(this).siblings().removeClass("region--li--selected");
+
+	let region = $(this).text();
+	$.ajax({
+		type: "GET",
+		url: `/airport/list?region=${region}`,
+		contentType: "application/json; charset=UTF-8"
+
+	}).done((res) => {
+		$(".destination--airport--ul").empty();
+
+		if ($(".all--destination--airport--modal").is(".dest")) {
+			for (let i = 0; i < res.length; i++) {
+				let el = $("<li onclick=\"insertDestinationAirportClass(" + i + ");\">");
+				el.addClass("destination--airport--li--class");
+				el.append(res[i].name);
+				$(".destination--airport--ul").append(el);
+			}
+		}
+
+	}).fail((error) => {
+		console.log(error);
+	});
+
+});
+
+
+function insertDepartureAirportClass(i) {
+	let liValue = $(`.departure--airport--li--class`).eq(i).text();
+	$(`.departure--airport--li--class`).eq(i).addClass("departure--region--li--selected");
+	$(`.departure--airport--li--class`).eq(i).siblings().removeClass("departure--region--li--selected");
+	$(`#departure`).val(liValue);
+}
+
+function insertDepartureAirport(i) {
+	let liValue = $(`.departure--airport--li`).eq(i).text();
+	$(`.departure--airport--li`).eq(i).addClass("departure--region--li--selected");
+	$(`.departure--airport--li`).eq(i).siblings().removeClass("departure--region--li--selected");
+	$(`#departure`).val(liValue);
+}
+
+function insertDestinationAirport(i) {
+	let liValue = $(`.destination--airport--li`).eq(i).text();
+	$(`.destination--airport--li`).eq(i).addClass("destination--region--li--selected");
+	$(`.destination--airport--li`).eq(i).siblings().removeClass("destination--region--li--selected");
+	$(`#destination`).val(liValue);
+}
+function insertDestinationAirportClass(i) {
+	let liValue = $(`.destination--airport--li--class`).eq(i).text();
+	$(`.destination--airport--li--class`).eq(i).addClass("destination--region--li--selected");
+	$(`.destination--airport--li--class`).eq(i).siblings().removeClass("destination--region--li--selected");
+	$(`#destination`).val(liValue);
+}
+
+function changeValue() {
+	let departure = $("#modal--departure--btn--id");
+	let destination = $("#modal--destination--btn--id");
+	let departureValue = $("#modal--departure--btn--id").text();
+	let destinationValue = $("#modal--destination--btn--id").text();
+	let destinationInputTag = $("#destination");
+	let departureInputTag = $("#departure");
+	let tempValue;
+	tempValue = departureValue;
+	departureInputTag.val(destinationValue);
+	destinationInputTag.val(tempValue);
+	departure.text(destinationValue);
+	destination.text(tempValue);
+};
+
+```
+</details>
+
+- 모달창으로 출발지 / 도착지 선택 가능
+
+<br>
+
+### 8️⃣ 여행일지
+💬 *인기 게시글 상단 4개 표시(조회수, 좋아요 순 알고리즘)*
+
+<table border="0" >
+    <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/16f424b7-319b-4429-8a7c-64d1fac5c370"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/ba3393e3-00df-4e70-b1ff-eea25ee42b41"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/74355ace-eed8-4d9e-806a-335ef8279c6d"> </img></td>
+   </tr>
+</table>
+
+<details>
+<summary> 👉🏻 recommendBoard.jsp  </summary>
+  
+```java
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+<link rel="stylesheet" href="/css/recommendBoard.css">
+
+<main>
+	<h2 class="page--title">여행일지</h2>
+	<hr>
+	<br>
+
+	<div class="container">
+		<div class="popular--board">
+			<h4 class="h4--title middle--title">인기 게시물</h4>
+			<div class="board--table d-flex">
+				<c:forEach var="board" items="${popularBoard}">
+					<div class="popular--board--content">
+						<div class="tr--boardList" data-toggle="modal" data-target="#modalDetail" id="boardDetail${board.id}" style="cursor: pointer;">
+							<div class="td--img">
+								<img src="<c:url value="${board.thumbnailImage()}"/>" alt="" class="popular--img">
+							</div>
+							<div class="td--board">
+								<div class="popular--board--title">${board.title}</div>
+								<div>
+									<img src="/images/like/eye.png" style="margin-bottom: 2px;">&nbsp;${board.numberFormat()}
+								</div>
+							</div>
+						</div>
 					</div>
 				</c:forEach>
 			</div>
+			<div style="width: 100%; height: 2px; background-color: #eee; margin: 20px 0"></div>
+
+		</div>
+		<div class="basic--board">
+			<h4 class="h4--title middle--title" style="margin-top: 50px;">여행일지</h4>
+			<c:choose>
+				<c:when test="${boardList != null && not empty boardList}">
+					<div class="board--table d-flex">
+						<c:forEach var="board" items="${boardList}">
+							<div class="tr--boardList" data-toggle="modal" data-target="#modalDetail" id="boardDetail${board.id}" style="cursor: pointer;">
+								<div class="td--img">
+									<img src="<c:url value="${board.thumbnailImage()}"/>" alt="" class="img">
+								</div>
+								<div class="td--board">
+									<div class="board--title">${board.title}</div>
+									<div class="d-flex align-items-center">
+										<img src="/images/like/eye.png" style="margin-top: 2px;">&nbsp;${board.numberFormat()}
+									</div>
+								</div>
+							</div>
+						</c:forEach>
+					</div>
+				</c:when>
+				<c:otherwise>
+					<p>게시물이 없습니다.</p>
+				</c:otherwise>
+			</c:choose>
+		</div>
+		<c:choose>
+			<c:when test="${principal != null and !\"관리자\".equals(principal.userRole)}">
+				<div class="d-flex justify-content-end">
+					<button type="button" class="blue--btn--small" onclick="location.href='/board/insert'" style="margin: 10px 13px 0;">
+						<ul class="d-flex justify-content-center" style="margin: 0;">
+							<li style="margin-right: 4px;">게시글 작성
+							<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">edit</span>
+						</ul>
+					</button>
+				</div>
+			</c:when>
+			<c:otherwise>
+			</c:otherwise>
+		</c:choose>
+	</div>
+
+	<div style="display: block; text-align: center;">
+
+		<c:if test="${pageCount != null}">
+			<ul class="page--list">
+				<c:forEach var="i" begin="1" end="${pageCount}" step="1">
+					<c:choose>
+						<c:when test="${i == page}">
+							<li><a href="/board/list/${i}" style="font-weight: 700; color: #007bff">${i}</a>
+						</c:when>
+						<c:otherwise>
+							<li><a href="/board/list/${i}">${i}</a>
+						</c:otherwise>
+					</c:choose>
+				</c:forEach>
+			</ul>
+		</c:if>
+	</div>
+
+</main>
+<%-- Modal --%>
+<div class="modal fade" id="modalDetail" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="myFullsizeModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h2 class="modal-title">그린에어 여행일지</h2>
+				<button type="button" class="close" aria-label="Close" data-dismiss="modal">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+
+			<div class="modal-body">
+				<%-- 모달 내용 입력 --%>
+				<input type="hidden" name="boardId">
+				<div class="board--user--date">
+
+					<p style="color: #808080;">작성자&ensp;</p>
+					<div class="board--userId" style="justify-content: right; color: #808080;"></div>
+					<span style="color: #808080; margin: 0 10px;">ㅣ</span>
+					<p style="color: #808080;">작성일자&ensp;</p>
+					<div class="board--date" style="justify-content: right; color: #808080;"></div>
+				</div>
+				<div class="board--heart-eye d-flex align-items-center justify-content-between">
+
+					<h2 class="board--title--modal p-2"></h2>
+					<div class="d-flex align-items-center" style="width: 105px">
+						<div>
+							<img src="/images/like/eye.png">
+						</div>
+						<div class="board--viewCount p-2"></div>
+	
+						<img src="/images/like/like.png" class="board--heartCount d-flex jflex-row-reverse" style="cursor: pointer; width: 20px; height: 18px; margin-top: 1px">
+						<div class="board--heartCount p-2"></div>
+					</div>
+				</div>
+
+				<div class="board--content" style="text-align: center;"></div>
+
+
+				<%-- 비동기통신으로 값 넘겨주기 --%>
+				<input type="hidden" id="userRole" value="${principal.userRole}"> <input type="hidden" id="managerRole" value="관리자"> <input type="hidden" id="loginUserId" value="${principal.id}">
+				<br> <br> <br> <br> <br> <br>
+				<div class="modal--upDelete">
+					<button type="button" id="updateButton" class="blue--btn--small" style="display: none; margin: 0 10px" onclick="location.href='/voc/update/${id}'">
+						<ul class="d-flex justify-content-center" style="margin: 0;">
+							<li style="margin-right: 4px;">수정
+							<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">edit</span>
+						</ul>
+					</button>
+					<button type="button" id="deleteButton" class="blue--btn--small" id="vocDeleteBtn" style="margin: 0 10px; display: none; background-color: gray">
+						<ul class="d-flex justify-content-center" style="margin: 0;">
+							<li style="margin-right: 4px;">삭제
+							<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">delete_forever</span>
+						</ul>
+					</button>
+				</div>
+			</div>
 		</div>
 	</div>
+</div>
+
+<script src="/js/board.js"></script>
+
+<input type="hidden" name="menuName" id="menuName" value="여행일지">
+<%-- 회원만 찜 누를 수 있음 --%>
+<c:if test="${principal == null}">
 	<script>
-		$(document).ready(function() {
-			$('[id^="show-"]').each(function() {
-				let id = $(this).attr("id");
-				let num = id.split("-")[1];
-				$(this).click(function() {
-					$("#hide-" + num).toggle();
-				});
-			});
+		$(".board--heartCount").on("click", function() {
+			let loginConfirm = confirm('로그인이 필요한 서비스입니다.\n로그인 하시겠습니까?');
+
+			if (loginConfirm) {
+				location.href = '/login';
+			} else {
+				return false;
+			}
 		});
 	</script>
+</c:if>
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+
 ```
 </details>
-## 🚀 합성 이미지
 
-  <table border="0" >
+<details>
+<summary> 👉🏻 boardWrite.jsp  </summary>
+  
+```java
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+<main>
+	<h2 class="page--title">여행일지</h2>
+	<hr>
+	<br>
+	<div class="board--write">
+		<form action="/board/insert" method="post" enctype="multipart/form-data">
+
+			<table class="table">
+				<tr>
+					<td><input class="form-control" id="title" type="text" name="title" placeholder="제목"></td>
+				</tr>
+			</table>
+			<div class="container">
+				<textarea class="summernote" id="content" rows="10" name="content"></textarea>
+			</div>
+			<div class="custom-file">
+				<input type="file" class="custom-file-input" id="customFile" accept=".jpg, .jpeg, .png" name="file"> 
+				<label class="custom-file-label" for="customFile">썸네일용 이미지</label>
+			</div>
+			<div style="margin-top: 40px;" class="d-flex justify-content-center">
+				<button type="button" id="backPage" class="blue--btn--small" style="margin-right: 60px; padding-left: 9px; background-color: gray" onclick="location.href='/board/list/1'">
+					<ul class="d-flex justify-content-center" style="margin: 0;">
+						<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px; margin-right: 5px;">keyboard_backspace</span>
+						<li>취소
+					</ul>
+				</button>
+				<button type="submit" class="blue--btn--small" id="writeBtn">
+					<ul class="d-flex justify-content-center" style="margin: 0;">
+						<li style="margin-right: 4px;">입력 완료
+						<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">done</span>
+					</ul>
+				</button>
+			</div>
+		</form>
+	</div>
+</main>
+<script>
+	$(document).ready(function() {
+		$('.summernote').summernote({
+			placeholder : "내용을 입력 해주세요",
+			height : 500,
+			tabsize : 2,
+			minHeight : null,
+			maxHeight : null,
+			// 에디터 로딩후 포커스를 맞출지 여부
+			focus : true,
+			lang : 'ko-KR',
+			callbacks : {
+				onInit : function(c) {
+					c.editable.html('');
+				}
+			}
+		});
+	});
+
+	function sendImg(file, context) {
+		// 폼 데이터 형태로 바꾸기
+		var data = new FormData();
+		data.append('file', file);
+
+		$.ajax({
+			data : data,
+			type : "POST",
+			url : "/uploadFileName",
+			cache : false,
+			contentType : false,
+			processData : false,
+			success : function(imgUrl) {
+				$(context).summernote('editor.insertImage', imgUrl);
+			}
+		});
+	}
+
+	$(".custom-file-input").on(
+			"change",
+			function() {
+				var fileName = $(this).val().split("\\").pop();
+				$(this).siblings(".custom-file-label").addClass("selected")
+						.html(fileName);
+			});
+
+	// 뒤로가기 버튼
+	$(document).ready(function() {
+		$("#backPage").on("click", function() {
+			// form 제출 동작 중지
+			event.preventDefault();
+
+			var boardId = $("input[name='boardId']").val();
+			var backConfirm = confirm("작성중인 게시글이 저장되지 않습니다.\n정말 나가시겠습니까?");
+			if (backConfirm) {
+				window.history.back();
+			} else {
+				return false;
+			}
+		});
+	});
+</script>
+
+<input type="hidden" name="menuName" id="menuName" value="여행일지">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+
+```
+</details>
+
+
+<details>
+<summary> 👉🏻 updateBoard.jsp  </summary>
+  
+```java
+
+
+<main>
+	<h2 class="page--title">여행일지</h2>
+	<hr>
+	<br>
+
+	<form action="/board/update/${id}" method="post" enctype="multipart/form-data">
+		<input type="hidden" name="id" value="${id}">
+		<table class="table">
+			<tr>
+				<td><input class="form-control" id="title" type="text" name="title" value="${boardDto.title}"></td>
+			</tr>
+		</table>
+		<div class="container">
+			<textarea class="summernote" id="summernote" name="content">${boardDto.content}</textarea>
+		</div>
+		<div class="custom-file">
+			<input type="file" class="custom-file-input" id="customFile" accept=".jpg, .jpeg, .png" name="file">
+			<label class="custom-file-label" for="customFile">${boardDto.fileName}</label>
+		</div>
+		<div style="margin-top: 40px;" class="d-flex justify-content-center">
+			<button type="button" id="backPage" class="blue--btn--small" style="margin-right: 60px; padding-left: 9px; background-color: gray" onclick="location.href='/board/list/1'">
+				<ul class="d-flex justify-content-center" style="margin: 0;">
+					<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px; margin-right: 5px;">keyboard_backspace</span>
+					<li>취소
+				</ul>
+			</button>
+			<button type="submit" class="blue--btn--small" id="writeBtn">
+				<ul class="d-flex justify-content-center" style="margin: 0;">
+					<li style="margin-right: 4px;">입력 완료
+					<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">done</span>
+				</ul>
+			</button>
+		</div>
+	</form>
+</main>
+<script>
+	$(document).ready(function() {
+		$('#summernote').summernote({
+			height : 500,
+			tabsize : 2,
+			minHeight : null,
+			maxHeight : null,
+			focus : true,
+			lang : 'ko-KR'
+		});
+	});
+
+	$(".custom-file-input").on(
+			"change",
+			function() {
+				var fileName = $(this).val().split("\\").pop();
+				$(this).siblings(".custom-file-label").addClass("selected")
+						.html(fileName);
+			});
+
+	// 뒤로가기 버튼
+	$(document).ready(function() {
+		$("#backPage").on("click", function() {
+			// form 제출 동작 중지
+			event.preventDefault();
+
+			var boardId = $("input[name='boardId']").val();
+			var backConfirm = confirm("작성중인 게시글이 저장되지 않습니다.\n정말 나가시겠습니까?");
+			if (backConfirm) {
+				window.history.back();
+			} else {
+				return false;
+			}
+		});
+	});
+</script>
+
+<input type="hidden" name="menuName" id="menuName" value="여행일지">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 board.js  </summary>
+  
+```java
+
+let boardList = []; // boardList 변수 정의 및 초기화
+
+// 게시물 목록 상세보기
+$(document).ready(function() {
+	$(".tr--boardList").on("click", function() {
+		let boardId = parseInt($(this).attr("id").split("boardDetail")[1]);
+
+		// boardId 값 경로에 넣어서 controller 타게하기
+		$.ajax({
+			type: "GET",
+			url: `/board/detail/${boardId}`,
+			contentType: "application/json; charset=utf-8"
+		})
+			.done(function(board) {
+				if ($("#userRole").val() == $("#managerRole").val()) {
+					$("#deleteButton").show();
+				} else if (board.userId == $("#loginUserId").val()) {
+					$("#updateButton").show();
+					$("#deleteButton").show();
+				}
+
+				// 모달창
+				$(".board--title--modal").text(board.title); // 문자열로 값 렌더링 처리
+				$(".board--date").text(board.createdAt.substr(0, 10) + " " + board.createdAt.substr(11, 0));
+
+				$(".board--content").html(board.content); // 태그들 태그로 인식 처리
+				$(".board--userId").text(board.userId);
+				$(".board--viewCount").text(board.viewCount);
+
+				if (board.statement) {
+					$(".board--heartCount").attr("src", "/images/like/like.png");
+				} else {
+					$(".board--heartCount").attr("src", "/images/like/unLike.png");
+				}
+				$(".board--heartCount").text(board.heartCount);
+
+				// boardId 값 보내기
+				$(".board--heartCount").attr("boardId", boardId);
+
+				// update시 수정할 게시물 번호 설정
+				$("input[name='boardId']").val(board.id);
+			})
+			.fail(function(error) {
+				console.log(error);
+			});
+	});
+});
+
+// 좋아요 클릭
+$(document).on("click", ".board--heartCount", function() {
+	let boardId = parseInt($(this).attr("boardId"));
+
+	$.ajax({
+		type: "POST",
+		url: `/board/detail/${boardId}`,
+		contentType: "application/json; charset=utf-8"
+	})
+		.done(function(heartCount) {
+			$(".board--heartCount").text(heartCount);
+
+			if ($(".board--heartCount").attr("src") == "/images/like/unLike.png") {
+				$(".board--heartCount").attr("src", "/images/like/like.png");
+			} else {
+				$(".board--heartCount").attr("src", "/images/like/unLike.png");
+			}
+		})
+		.fail(function(error) {
+			console.log(error);
+		});
+});
+
+// 게시글 수정
+$(document).ready(function() {
+	$("#updateButton").on("click", function() {
+		let boardId = $("input[name='boardId']").val();
+		location.href = `/board/update/${boardId}`;
+	});
+});
+
+// 게시글 삭제
+$(document).ready(function() {
+	$("#deleteButton").on("click", function() {
+		let boardId = $("input[name='boardId']").val();
+		let deleteConfirm = confirm("정말 삭제하시겠습니까?");
+		if (deleteConfirm) {
+			location.href = `/board/delete/${boardId}`;
+		} else {
+			return false;
+		}
+	});
+});
+```
+</details>
+💬 *공항 위치 조회*
+
+<table border="0" >
     <tr>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235613820-53b248e0-83eb-4f2a-b3d0-454fba08d840.png"> </img></td>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235613835-3bca9143-9780-4c82-aa5b-5869d337c9ff.png"> </img></td>
-        <td>    <img width="400" src="https://user-images.githubusercontent.com/124985978/235613840-0970c268-ed0c-4920-9b2f-91bed44f6fc9.png"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/91d457e6-86d0-4acd-91aa-770f995bdafb"> </img></td>
    </tr>
 </table>
+
+<details>
+<summary> 👉🏻 mapApi.jsp  </summary>
+  
+```java
+<main>
+	<h2 class="page--title">공항 위치 정보</h2>
+	<hr>
+	<br>
+
+	<div class="choice--airport">
+		<div class="visual--banner">
+			취항지 공항의 위치 및 시설 정보, 주변 시설 정보를<br> 확인하실 수 있습니다.
+		</div>
+	</div>
+
+	<div class="list--searchOpt">
+		<form action="/map" method="post">
+			<div class="d-flex justify-content-center align-items-end" style="margin-bottom: 40px;">
+				<div class="form-group" style="width: 300px; margin: 0 30px">
+					<label for="selectContinent">지역</label> <select class="form-control"
+						name="selectContinent" id="id--selectContinent">
+						<option value="">공항을 선택해주세요</option>
+						<option value="대한민국">대한민국</option>
+						<option value="동북아시아">동북아시아</option>
+						<option value="동남아시아/서남아시아">동남아시아/서남아시아</option>
+						<option value="미국">미국</option>
+						<option value="유럽">유럽</option>
+						<option value="대양주/괌">대양주/괌</option>
+						<option value="러시아/몽골/중앙아시아">러시아/몽골/중앙아시아</option>
+						<option value="중동/아프리카">중동/아프리카</option>
+					</select>
+				</div>
+	
+				<div class="form-group" style="width: 300px; margin: 0 30px">
+					<label for="airport">공항</label> 
+					<select name="selectAirport" class="form-control" id="id--selectAirport">
+						<option value="">전체</option>
+					</select>
+				</div>
+				<button type="button" class="btn--search blue--btn--small" id="searchAirport">
+					<ul class="d-flex justify-content-center" style="margin: 0;">
+						<li style="margin-right: 4px;">조회
+						<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 20px; margin-top: 3px;">search</span>
+					</ul>
+				</button>
+				<br>
+			</div>
+			<div id="result"></div>
+		</form>
+	</div>
+
+	<div id="map" style="height: 600px;"></div>
+
+</main>
+
+<input type="hidden" name="menuName" id="menuName" value="공항 위치 정보">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+- 구글 맵 API 사용
+- 선택한 나라의 공항 조회
+- 조회 시 마커 생성 및 위치 정보 표시
+
+<br>
+### 9️⃣ 마일리지 샵
+💬 *마일리지 높은 순 / 낮은 순 정렬, 검색 기능, 기프티콘 유효 기간은 1년으로 설정*
+
+<table border="0" >
+    <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/5dd37b6e-c4c4-4611-819b-71e126852dad"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/0951f02d-9ea9-4070-a278-a2f571ca4c31"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/802d8e7b-0491-44ef-87f8-4447f8a8290b"> </img></td>
+   </tr>
+</table>
+
+<details>
+<summary> 👉🏻 productMainPage.jsp  </summary>
+  
+```java
+
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+		<input type="hidden" name="menuName" id="menuName" value="상품 목록">
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+		<input type="hidden" name="menuName" id="menuName" value="마일리지샵">
+	</c:otherwise>
+</c:choose>
+
+
+
+<main>
+	<h2 class="page--title">마일리지샵</h2>
+	<hr>
+	<br>
+	<div class="filter--div">
+		<div>
+			<div class="form--div">
+				<form action="/product/productSearch" method="get">
+					<select title="상품 선택 검색" class="white" id="searchOption" name="searchOption">
+						<option value="brand">브랜드</option>
+						<option value="name">이름</option>
+					</select> <input type="text" name="searchProduct" id="searchProduct">
+					<!-- 검색 버튼 -->
+					<button type="submit" id="searchButton">
+						<ul class="d-flex justify-content-center" style="margin: 0;">
+							<li style="height: 24px; margin-right: 2px;">조회
+							<li style="height: 24px;"><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 18px; padding-top: 4px;">search</span></li>
+						</ul>
+					</button>
+				</form>
+			</div>
+		</div>
+		<div>
+			<div class="sort_area">
+				<select title="상품 정렬 순서" class="white gifticon-order" id="selectBoxId">
+					<option value="basic">옵션 선택</option>
+					<option value="ASC">마일리지순 낮은 순</option>
+					<option value="DESC">마일리지순 높은 순</option>
+				</select>
+			</div>
+		</div>
+	</div>
+	
+	<div>
+		<!-- 상품 메인 페이지 -->
+		<div class="product--empty">
+			<c:forEach var="productList" items="${productList}">
+				<div class="product_card" id="product">
+					<div class="prd_img">
+						<a href="/product/productdetail/${productList.id}" class="aTagImage"><img class="imgClass" alt="prd_img" src="${productList.productImage}"></a>
+					</div>
+					<dl class="prd_info">
+						<dt style="margin-bottom: 5px;">
+							[${productList.brand}]&nbsp;${productList.name}
+						</dt>
+						<dd>
+							<div class="price">
+								<span class="num">${productList.priceNumber()}</span> <span class="unit">마일</span>
+							</div>
+							<div class="date_info hidden"></div>
+							<input type="hidden" value="${productList.count}" name="countName" class="count">
+						</dd>
+					</dl>
+				</div>
+			</c:forEach>
+		</div>
+
+		<ul class="page--list">
+			<c:forEach begin="${paging.firstPage}" end="${paging.lastPage}" var="i">
+				<li>
+					<a href="/product/productMain/${searchOrder}?curPage=${i}">
+					<c:if test="${i eq paging.curPage}">
+						<span style="font-weight: 700; color: #007bff">${i}</span>
+					</c:if>
+					<c:if test="${i ne paging.curPage}">${i}</c:if>
+					</a>
+				</li>
+			</c:forEach>
+		</ul>
+		
+		<c:if test="${\"관리자\".equals(principal.userRole)}">
+			<div style="width: 100%; text-align: right">
+				<button type="button" class="blue--btn--small" onclick="location.href='/product/registration'">
+					<ul class="d-flex justify-content-center" style="margin: 0;">
+						<li style="margin-right: 4px;">상품 등록
+						<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">add</span>
+					</ul>
+				</button>
+			</div>
+		</c:if>
+
+		<div class="announcement">
+			<h3>이용안내</h3>
+			<h5>■ 상품 연장 및 환불</h5>
+			<ul>
+				<li>유효기간 만료 전 : 마일리지 사용몰 &gt; 구매내역</li>
+				<li>유효기간 만료 후 : 연장 불가, 환불 가능</li>
+				<li>단 환불 시 유효기간이 지난 마일리지는 자동 소멸되오니 유의 해주시기 바랍니다.</li>
+			</ul>
+
+			<h5>■ 판매 상품은 준비된 수량의 소진 속도에 따라 판매 기한 내에 조기 매진될 수 있습니다.</h5>
+			
+			<h5>■ 마일리지는 '본인' 사용 원칙입니다.</h5>
+
+		</div>
+	</div>
+</main>
+<script>
+
+$("#searchButton").on("click", function() {
+    let search = $("#searchProduct").val().replaceAll(" ","");
+    console.log(search);
+    if (search == "") {
+        console.log("입력된 검색어가 없습니다.");
+        return false;			
+    }
+});
+
+$("#searchProduct").on("keyup", function(e) {
+    let search = $("#searchProduct").val().replaceAll(" ","");
+	console.log(search);
+    if (e.keyCode == "13") {
+        if (search == "") {
+            e.preventDefault();
+        }
+    }
+});
+
+$(document).ready(function(){
+        console.log(`${searchOrder}`);
+        
+		if ("ASC" == `${searchOrder}`) {
+			$("#selectBoxId option").eq(1).prop("selected", "true");
+		} else if ("DESC" == `${searchOrder}`) {
+			$("#selectBoxId option").eq(2).val("DESC").prop("selected", "true");
+		}
+		
+    $(".gifticon-order").on("change", () => {
+        let selectBox = document.getElementById("selectBoxId");
+        let value = selectBox.options[selectBox.selectedIndex].value;
+         if (value === "ASC" || value === "DESC") {
+            location.href = "/product/productMain/"+value;
+        } 
+         
+
+    });
+    
+    let count = document.getElementsByClassName('count');
+    for (i = 0; i < count.length; i++) {
+        if (count[i].value == 0) {
+            document.getElementsByClassName('product_card')[i].className += ' soldout';
+        }
+    }
+});
+
+</script>
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 detailPage.jsp  </summary>
+  
+```java
+
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+
+<main>
+
+	<div class="container">
+		<div class="prd_detail mar_to50">
+			<!-- 상품 정보영역 -->
+			<div class="prd_info">
+				<img alt="" class="productImg" src="${shopProduct.productImage}">
+				<div class="left--container" style="min-width: 552px">
+					<h1 class="title">[${shopProduct.brand}] ${shopProduct.name}</h1>
+					<hr>
+					<%-- <img alt="" class="productImg" src="/uploadImage/${shopProduct.productImage}"> --%>
+
+				<div class="mileage">
+                  <c:choose>
+                     <c:when test="${principal.userRole == '관리자'}">
+                     </c:when>
+                     <c:otherwise>
+                        <c:choose>
+                           <c:when test="${principal == null}">
+                              <p class="desc">
+                                 <a href="/login" class="btn_arrow flow-action-login">로그인</a> 을 하시면 마일리지를 확인하실 수 있습니다.
+                              </p>
+                           </c:when>
+                           <c:otherwise>
+                              <c:choose>
+                                 <c:when test="${mileage.balance != null}">
+                                    <p>
+                                       현재 마일리지 : <span class="">${mileage.balanceNumber()}</span>
+                                    </p>
+                                    <span class="myMileage" style="display: none">${mileage.balance}</span>
+                                 </c:when>
+                                 <c:otherwise>
+                                    <p>
+                                       현재 마일리지 : <span class="">0</span>
+                                    </p>
+                                    <span class="myMileage" style="display: none">0</span>
+                                 </c:otherwise>
+                              </c:choose>
+                           </c:otherwise>
+                        </c:choose>
+                     </c:otherwise>
+                  </c:choose>
+               </div>
+
+					<!-- 상품 선택영역 -->
+					<form name="frmDefault" id="frmDefault" method="post" action="/product/buyProduct">
+						<div class="select_area">
+							<select id="optionList" title="상품 선택">
+								<option value="">옵션을 선택해주세요.</option>
+								<option value="001">[${shopProduct.brand}] ${shopProduct.name} | ${shopProduct.count}개 남음</option>
+							</select>
+							
+							<div class="selected_prd 001" style="display: none;">
+								<div class="tit d-flex justify-content-between">
+									<p>
+										<span class="type">[${shopProduct.brand}] ${shopProduct.name} ㅣ <fmt:formatNumber value="${shopProduct.price}" pattern="#,###" /> 마일
+										</span>
+									</p>
+									<a href="#none" class="btn_delete"><span class="material-symbols-outlined hidden"> close </span></a>
+								</div>
+								<div class="quantity">
+									<div class="btn_number_box small">
+										<div class="number--box--div">
+											<button type="button" class="btn btn-light minus">-</button>
+											<input type="text" name="amount" title="상품 개수" value="1" readonly="readonly" id="amount">
+											<button type="button" class="btn btn-light plus">+</button>
+										</div>
+									</div>
+								</div>
+								<hr style="margin: 20px 0">
+							</div>
+						</div>
+						<div class="price">
+							<span class="num each_mile" style="display: none">${shopProduct.price}</span>
+
+							<dl class="total_mile">
+								<dd>
+									<strong class="total--mileage">총 필요 마일리지</strong>
+								</dd>
+								<dd>
+									<span class="num" id="spanPrice"><fmt:formatNumber value="${shopProduct.price}" pattern="#,###" /></span><span>&nbsp;마일</span> 
+									<input type="hidden" value="${shopProduct.price}" name="productPrice" id="productPrice" readonly="readonly">
+								</dd>
+							</dl>
+
+							<div class="btn_area">
+
+								<c:choose>
+									<c:when test="${principal != null}">
+										<c:if test="${principal.userRole != '관리자'}">
+											<div id="inputEmail" class="d-flex justify-content-between align-items-end">
+												<strong>이메일</strong>
+												<input type="text" name="email" placeholder="이메일을 입력 해주세요" id="inputEmail" class="email" value="${email}"> <input type="hidden" name="gifticonImageName" value="${shopProduct.gifticonImage}">
+											</div>
+										</c:if>
+
+										<br>
+										<c:choose>
+											<c:when test="${principal.userRole == '관리자'}">
+												<button type="button" class="blue--btn--small" data-toggle="modal" data-target="#myModal" style="width: 100%;">
+													<ul class="d-flex justify-content-center" style="margin: 0;">
+														<li style="margin-right: 4px;">수정
+														<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">edit</span>
+													</ul>
+												</button>
+											</c:when>
+											<c:otherwise>
+												<button type="submit" class="blue--btn--small buyButton" id="buyButton">
+													<ul class="d-flex justify-content-center" style="margin: 0;">
+														<li style="margin-right: 4px;">구매
+														<li><span class="material-symbols-outlined" style="font-size: 22px; margin-top: 3px;">done</span>
+													</ul>
+												</button>
+											</c:otherwise>
+										</c:choose>
+									</c:when>
+								</c:choose>
+
+							</div>
+						</div>
+						<input type="hidden" name="productId" value="${shopProduct.id}"> <input type="hidden" name="description" value="[${shopProduct.brand}] ${shopProduct.name}"> <input type="hidden"
+							name="hiddenCount" value="${shopProduct.count}">
+					</form>
+				</div>
+
+				<!-- 상품 선택영역 -->
+
+			</div>
+			<!--// 상품 정보영역 -->
+			<!-- Button to Open the Modal -->
+
+			<!-- The Modal -->
+			<div class="modal" id="myModal">
+				<div class="modal-dialog">
+					<div class="modal-content">
+
+						<!-- Modal Header -->
+						<div class="modal-header">
+							<h4 class="modal-title">상품 수정</h4>
+							<button type="button" class="close" data-dismiss="modal">&times;</button>
+						</div>
+
+						<!-- Modal body -->
+						<form action="/product/update" method="post" enctype="multipart/form-data">
+							<div class="modal-body">
+									<input type="text" value="${shopProduct.brand}" name="brand">
+									<input type="text" value="${shopProduct.name}" name="name">
+									<input type="text" value="${shopProduct.count}" name="count">
+									<input type="text" value="${shopProduct.price}" name="price">
+									<input type="hidden" value="${shopProduct.id}" name="id">
+							</div>
+	
+							<!-- Modal footer -->
+							<div class="modal-footer">
+								<button type="submit" class="blue--btn--small" style="margin: 0 10px">
+									<ul class="d-flex justify-content-center" style="margin: 0;">
+										<li style="margin-right: 4px;">수정
+										<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">edit</span>
+									</ul>
+								</button>
+								<button type="button" class="blue--btn--small" style="margin: 0 10px; background-color: gray" onclick="location.href='/product/delete/${shopProduct.id}'">
+									<ul class="d-flex justify-content-center" style="margin: 0;">
+										<li style="margin-right: 4px;">삭제
+										<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">delete_forever</span>
+									</ul>
+								</button>
+							</div>
+						</form>
+
+					</div>
+				</div>
+			</div>
+
+		</div>
+		<!-- 상품정보 탭 -->
+		<div class="tab_wrap3">
+			<ul class="tab_head t4">
+				<li class="on"><a href="#none" class="tab_head--li" onclick="toggleTab(0);">상품정보</a></li>
+				<li><a href="#none" class="tab_head--li" onclick="toggleTab(1);">사용안내</a></li>
+				<li><a href="#none" class="tab_head--li" onclick="toggleTab(2);">상품 정보 제공 고시</a></li>
+				<li><a href="#none" class="tab_head--li" onclick="toggleTab(3);">환불 안내</a></li>
+			</ul>
+			<div class="tab_content">
+				<div id="tab1" class="tab_cont on">
+					<div class="inner">
+						<!-- 상품 정보 내용 -->
+						<table class="tbl_prdinfo list--table" border="1">
+							<colgroup>
+								<col style="width: 200px;">
+								<col>
+							</colgroup>
+							<thead>
+								<tr class="tbl_prdinfo_tit">
+									<th colspan="2" class="NamoSE_border_show">상품 상세 정보</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td class="td_sub_tit">사용 방법</td>
+									<td>- <span style="color: red;">교환 유효기간은 발행일로부터 365일입니다.</span><br></td>
+								</tr>
+								<tr>
+									<td class="td_sub_tit">주의사항</td>
+									<td>- 메뉴 변경 불가<br>
+									    - 할인, 이벤트 적용 및 포인트 적립 불가<br>
+									    - 일부 백화점 및 특수매장 사용불가
+									</td>
+								</tr>
+								<tr>
+									<td class="td_sub_tit">사용 불가 매장</td>
+									<td>- 서울/경기/인천 : 스타필드고양PK마켓점, 인천공항점, 파주첼시아울렛점, 이대ECC점, 영종대교휴게소점, 덕평자연휴게소점, 일산벨라시타점, 마포일진빌딩점, 도이치오토월드점, CGV고양행신점, CGV부천점, CGV평촌점, CGV평택점<br> 
+										- 그 외 지역 : 부산센텀점, 천안신세계점, 신세계대구점, 대구이월드점, 신세계마산점, 대명델피노점, CGV청주율량점, 서천국립생태원점, 상록리조트점, CGV목포평화광장점, CGV포항점, CGV대구스타디움점, CGV광주금남로점, CGV제주점
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<div id="tab2" class="tab_cont" style="display: none">
+					<div class="inner">
+						<!-- 사용안내 내용 -->
+						<table class="tbl_prdinfo list--table" border="1">
+							<colgroup>
+								<col style="width: 200px;">
+								<col>
+							</colgroup>
+							<thead>
+								<tr class="tbl_prdinfo_tit">
+									<th colspan="2" class="NamoSE_border_show">weekly deals 사용 설명</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td class="td_sub_tit">사용안내</td>
+									<td>- 그린항공 홈페이지 &gt; 그린클럽 &gt; 마일리지 사용몰 &gt; Weekly Deals에서 마일리지 공제<br> - 주문내역을 SMS로 발송 후, 수신 문자 내역을 해당 매장에서 확인 후 사용<br> <br> 문자가 미수신된 경우 아래와 같이 휴대폰 확인 부탁드립니다.<br>
+										- 데이터 차단 (wi-fi 사용) 혹은 데이터 제한 요금제 사용 여부 확인 부탁드립니다.<br> - 휴대폰 스팸 설정 여부 확인 부탁드립니다. (통신사에 요청했거나, 단말기내 스팸 문구 설정)<br> - 수신 번호가 15XX, 060, 070으로 시작하는 경우 스팸 차단 가능성이 있습니다.<br> - 그 외
+										특정 문구 사용시 단말기내 스팸 보관함으로 필터링 될 수 있습니다.<br> - 전원이 꺼져 있거나, 망 이외의 지역에 있는지 확인 부탁드립니다.<br> - 구형 스마트폰 단말기 및 기타 단말기 오류 등으로 인해 수신을 못할 수 있습니다.<br> - 문자 발송까지 시간이 다소 소요됩니다.<br> 위 사항
+										확인하시고 상품 구매 24시간 경과 후에도 문자가 미수신된 경우 고객센터로 연락 주시기 바랍니다.
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<div id="tab3" class="tab_cont" style="display: none">
+					<div class="inner">
+						<!-- 상품 정보제공 고시 내용 -->
+						<table class="tbl_prdinfo list--table" border="1">
+							<colgroup>
+								<col style="width: 200px;">
+								<col>
+							</colgroup>
+							<thead>
+								<tr class="tbl_prdinfo_tit">
+									<th colspan="2" class="NamoSE_border_show">상품 정보제공 고시</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td class="td_sub_tit">발행자</td>
+									<td>㈜케이티알파</td>
+								</tr>
+								<tr>
+									<td class="td_sub_tit">유효기간</td>
+									<td>- 공정거래위원회 모바일상품권 신유형 표준약관에 근거합니다.<br> - 365일 (각 상품의 유효기간 다르니 상품설명에서 확인하시길 바랍니다.)<br> - 일부 상품의 경우, 유효기간 제한될 수 있습니다.
+									</td>
+								</tr>
+								<tr>
+									<td class="td_sub_tit">이용조건</td>
+									<td>- 상품설명에서 기간연장 불가 안내가 명시돼 있는 경우 기간 연장은 불가합니다.<br> - 유효기간 이내에만 연장 가능하며 기존 유효기간에서 3개월씩 최대 5년이내 연장 가능합니다.<br> - 쿠폰 유효기간 만료시 기간연장은 불가하며 환불만 가능합니다.
+									</td>
+								</tr>
+								<tr>
+									<td class="td_sub_tit">지급보증</td>
+									<td>본 기프티쇼는 지급보증 및 보증보험계약 없이 ㈜케이티알파의 신용으로 발행합니다.</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<div id="tab4" class="tab_cont" style="display: none">
+					<div class="inner">
+						<!-- 연장/환불 안내 내용 -->
+						<table class="tbl_prdinfo list--table">
+							<colgroup>
+								<col style="width: 200px;">
+								<col>
+							</colgroup>
+							<thead>
+								<tr class="tbl_prdinfo_tit">
+									<th colspan="2" class="NamoSE_border_show">환불 정보</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td>[환불]<br>* <span style="text-decoration: underline;">환불 시 유효기간이 만료된 마일리지는 자동 소멸</span>되오니 주의 부탁
+										드립니다.<br> * 환불 방법<br> - 쿠폰 유효기간 이내: 그린항공 홈페이지 &gt; 그린클럽 &gt; 마일리지사용몰 &gt; 마일리지사용몰 구매내역에서 직접 취소<br> - 쿠폰 유효기간 만료 및 연장된 쿠폰: 그린 고객센터 문의(1588-8180)
+									</td>
+								</tr>
+								<tr>
+									<td>환불 관련 문의는 그린 고객센터로 연락하여 주시기 바랍니다.</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+	<div class="d-flex justify-content-center" style="margin-top: 20px;">
+		<button type="button" class="blue--btn--small" style="padding-left: 9px; background-color: gray" onclick="location.href='/product/productMain/clasic'">
+			<ul class="d-flex justify-content-center" style="margin: 0;">
+				<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px; margin-right: 5px;">keyboard_backspace</span>
+				<li>목록
+			</ul>
+		</button>
+	</div>
+</main>
+<script type="text/javascript">
+		/* 옵션 선택하면 구매하기 버튼 숨기기 */
+		let buyBtn = $("#buyButton").hide();
+		let inputEmail = $("#inputEmail").hide();
+
+/* 제품 옵션, 구매 버튼 보이게 */
+	$("#optionList").on("change", function() {
+		let selectedOption = $(this).val();
+		buyBtn.show();
+		inputEmail.show();
+		
+		if ($.trim(selectedOption) != "") {
+			$(".selected_prd").hide();
+			$(".selected_prd." + selectedOption).first().show();	
+		}
+	
+		$(this).val("");
+	});
+		
+	// 삭제 버튼 클릭 시
+	$(".btn_delete").on("click", function() {
+		let countInput = $("input[name='amount']");
+		let priceElement = $(".price .num.each_mile");
+		let totalPriceElement = $(".total_mile .num");
+		let initialPrice = parseInt(priceElement.text());
+		
+		$("#optionList option").eq(0).attr("selected", true);
+		buyBtn.hide();
+		inputEmail.hide();
+		countInput.val(1);
+		totalPriceElement.text(initialPrice);
+
+		/* $(this).parent().hide(); */
+		$('.selected_prd').hide();
+		
+	});
+	
+	// 수량 증가 버튼 클릭 시
+	document.querySelector('.plus')
+			.addEventListener('click', function() {
+						let minusTarget = document.querySelector('.minus');
+						let target = document.querySelector('.plus');
+						let countInput = document.querySelector('input[name="amount"]');
+						let countValue = parseInt(countInput.value); 
+						
+						let priceElement = document.querySelector('.price .num.each_mile');
+						let totalPriceElement = document.querySelector('.total_mile .num');
+						let price = parseInt(priceElement.textContent);
+						let hiddenPrice = document.querySelector('input[name="productPrice"]'); 
+						let hiddenCount = document.querySelector('input[name="hiddenCount"]');
+						
+						// 구매 수량 5개 제한 제거
+						countInput.value = countValue + 1;
+						totalPriceElement.textContent = priceToString(price * (countValue + 1));
+						hiddenPrice.value = price * (countValue + 1);
+						hiddenCount.value = ${shopProduct.count} - countInput.value
+						
+						minusTarget.disabled = false;
+
+						if (${shopProduct.count} == countValue){
+							countInput.value = countValue;
+							target.disabled = true;
+							alert('최대 수량입니다.');
+							
+						}
+						
+						if (${shopProduct.count} == countValue){
+							countInput.value = countValue;
+							target.disabled = true;
+							alert('최대 수량입니다.');
+						}
+					});
+
+	// 수량 감소 버튼 클릭 시
+	document.querySelector('.minus')
+			.addEventListener('click', function() {
+						let target = document.querySelector('.plus');
+						let minusTarget = document.querySelector('.minus');
+						let countInput = document.querySelector('input[name="amount"]');
+						let countValue = parseInt(countInput.value);
+						let priceElement = document.querySelector('.price .num.each_mile');
+						let totalPriceElement = document.querySelector('.total_mile .num');
+						let price = parseInt(priceElement.textContent);
+						let hiddenPrice = document.querySelector('input[name="productPrice"]');
+						let hiddenCount = document.querySelector('input[name="hiddenCount"]');
+						
+						if (countValue > 1) {
+							countInput.value = countValue - 1;
+							totalPriceElement.textContent = priceToString(price * (countValue - 1));
+							hiddenPrice.value = priceToString(price * (countValue - 1));
+							hiddenCount.value = ${shopProduct.count} - countInput.value
+							target.disabled = false;
+						} else if (countValue > 0) {
+							minusTarget.disabled = true;
+							alert('최소 1개 이상 선택해주시기 바랍니다.');
+						}
+					});
+	
+	function priceToString(price1) {
+	    return price1.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+	}
+	
+	/* 마일리지 비교 */
+	document.querySelector('.buyButton')
+			.addEventListener('click', function() {
+				let email = $('.email').val();
+				let exptext = /^[A-Za-z0-9_\.\-]+@[A-Za-z0-9\-]+\.[A-Za-z0-9\-]+/;
+				let myMileage = document.querySelector('.myMileage').innerHTML;
+				let total = $('#productPrice').val();
+				let amount = $('#amount').val(); 
+				let hiddenCount = document.querySelector('input[name="hiddenCount"]');
+				
+
+				if(parseInt(myMileage) < parseInt(total)){
+					console.log(myMileage)
+					console.log(total*amount)
+					
+					alert('마일리지가 부족합니다.');
+					 event.preventDefault();
+					 location.reload();
+				}else if(email == null || exptext.test(email) == false){
+					alert("이메일 형식이 올바르지 않습니다.");
+					event.preventDefault();
+					 location.reload();
+				}
+
+			});
+	
+	var tabContents = document.getElementsByClassName("tab_cont");
+    for (var i = 1; i < tabContents.length; i++) {
+        tabContents[i].style.display = "none";
+    }
+    
+	function toggleTab(tabIndex) {
+		 	
+
+	        // 모든 탭 내용 숨기기
+	        var tabContents = document.getElementsByClassName("tab_cont");
+	        for (var i = 0; i < tabContents.length; i++) {
+	            tabContents[i].style.display = "none";
+	        }
+	        // 선택한 탭 내용 보이기
+	        var selectedTab = document.getElementById("tab" + (tabIndex + 1));
+	        console.log(selectedTab)
+	        selectedTab.style.display = "block";
+	        
+	    }
+
+</script>
+
+
+	<input type="hidden" name="menuName" id="menuName" value="마일리지샵">
+
+	<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 registrationPage.jsp  </summary>
+  
+```java
+
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+
+	<main>
+		<h2 class="page--title">상품 등록</h2>
+		<hr>
+		<br>
+	
+		<form action="/product/insert" method="post" enctype="multipart/form-data">
+			<div class="d-flex flex-column align-items-center">
+				<table class="list--table--reverse" border="1" style="width: 800px;">
+					<tr>
+						<th>브랜드명</th>
+						<td><input type="text" name="brand" id="brand"> </td>
+					</tr>
+					<tr>
+						<th>상품명</th>
+						<td><input type="text" name="name" id="name"></td>
+					</tr>
+					<tr>
+						<th>가격</th>
+						<td><input type="number" name="price" min="1" maxlength="10" oninput="maxLengthCheck(this)"></td>
+					</tr>
+					<tr>
+						<th>수량</th>
+						<td><input type="number" name="count" min="1" maxlength="4" oninput="maxLengthCheck(this)"></td>
+					</tr>
+					<tr>
+						<th>상품 이미지</th>
+						<td><input type="file" class="form-control-file" name="file"></td>
+					</tr>
+					<tr>
+						<th>기프티콘 이미지</th>
+						<td><input type="file" class="form-control-file" name="file2"></td>
+					</tr>
+				</table>
+				<div style="margin-top: 40px" class="d-flex align-items-end">
+					<button type="button" class="blue--btn--small" style="padding-left: 9px; background-color: gray; margin: 0 20px" onclick="location.href='/product/productMain/clasic'">
+						<ul class="d-flex justify-content-center" style="margin: 0;">
+							<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px; margin-right: 5px;">keyboard_backspace</span>
+							<li>취소
+						</ul>
+					</button>
+					<button type="submit" class="blue--btn--small" id="regBtn">
+						<ul class="d-flex justify-content-center" style="margin: 0;">
+							<li style="margin-right: 4px;">입력 완료
+							<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 22px; margin-top: 3px;">done</span>
+						</ul>
+					</button>
+				</div>
+			</div>
+		</form>
+	</main>
+
+<script type="text/javascript">
+function maxLengthCheck(object){
+    if (object.value.length > object.maxLength){
+      object.value = object.value.slice(0, object.maxLength);
+    }    
+  }
+</script>
+<input type="hidden" name="menuName" id="menuName" value="상품 등록">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+<details>
+<summary> 👉🏻 mileage.js  </summary>
+  
+```java
+
+$(document).ready(function() {
+	$('#liPeriod1').trigger('click');
+	$(function() {
+		$("#sCalendar01").datepicker({
+			dateFormat: "yy.mm.dd",
+			changeMonth: true,
+			changeYear: true
+			// 추가적인 옵션 설정
+		});
+
+		$("#sCalendar02").datepicker({
+			dateFormat: "yy.mm.dd",
+			changeMonth: true,
+			changeYear: true
+			// 추가적인 옵션 설정
+		});
+	});
+
+	/* 체크박스 전체 선택시 전체 선택 */
+	$("#checkboxList #mileageType0").on("click", function() {
+		let chk = $("input[type=checkbox]")
+		if ($(this).is(":checked")) {
+			chk.prop("checked", true);
+		} else {
+			chk.prop("checked", false);
+		}
+	});
+
+	$(".searchKind").change(function() {
+		if ($(".searchKind:checked").length == $(".searchKind").length) {
+			$("#mileageType0").prop("checked", true);
+		} else {
+			$("#mileageType0").prop("checked", false);
+		}
+	});
+
+	/* 기간/가입일 조회 기능 */
+	$("#searchType2").on("click", function() {
+
+		if ($('#dd_period_detail').is(':visible') == true) {
+			$('#dd_period_detail').hide();
+		}
+	});
+	/* 기간/가입일 조회 기능 */
+	$("#searchType1").on("click", function() {
+
+		if ($('#dd_period_detail').is(':visible') == false) {
+			$('#dd_period_detail').show()
+		}
+	});
+	/* 기간별 조회 기능 1개뤟 */
+	$('#liPeriod1').on("click", function() {
+
+		let today = new Date();
+		let todayStart = new Date();
+		todayStart.setMonth(todayStart.getMonth() - 1)
+		let year = today.getFullYear();
+		let year2 = todayStart.getFullYear();
+		let month = ('0' + (today.getMonth() + 1)).slice(-2);
+		let month2 = ('0' + (todayStart.getMonth() + 1)).slice(-2);
+		let day = ('0' + today.getDate()).slice(-2);
+		let dateString = year + '-' + month + '-' + day;
+		let dateString2 = year2 + '-' + month2 + '-' + day;
+		$("#sCalendar02").val(dateString);
+		$("#sCalendar01").val(dateString2);
+
+	});
+	/* 기간별 조회 기능 3개뤟 */
+	$('#liPeriod3').on("click", function() {
+
+		let today = new Date();
+		let todayStart = new Date();
+		todayStart.setMonth(todayStart.getMonth() - 3)
+		let year = today.getFullYear();
+		let year2 = todayStart.getFullYear();
+		let month = ('0' + (today.getMonth() + 1)).slice(-2);
+		let month2 = ('0' + (todayStart.getMonth() + 1)).slice(-2);
+		let day = ('0' + today.getDate()).slice(-2);
+		let dateString = year + '-' + month + '-' + day;
+		let dateString2 = year2 + '-' + month2 + '-' + day;
+		$("#sCalendar02").val(dateString);
+		$("#sCalendar01").val(dateString2);
+	});
+	/* 기간별 조회 기능 6개뤟 */
+	$('#liPeriod6').on("click", function() {
+
+		let today = new Date();
+		let todayStart = new Date();
+		todayStart.setMonth(todayStart.getMonth() - 6)
+		let year = today.getFullYear();
+		let year2 = todayStart.getFullYear();
+		let month = ('0' + (today.getMonth() + 1)).slice(-2);
+		let month2 = ('0' + (todayStart.getMonth() + 1)).slice(-2);
+		let day = ('0' + today.getDate()).slice(-2);
+		let dateString = year + '-' + month + '-' + day;
+		let dateString2 = year2 + '-' + month2 + '-' + day;
+		$("#sCalendar02").val(dateString);
+		$("#sCalendar01").val(dateString2);
+	});
+	/* 기간별 조회 기능 1년 */
+	$('#liPeriod12').on("click", function() {
+
+		let today = new Date();
+		let todayStart = new Date();
+		todayStart.setMonth(todayStart.getMonth() - 12)
+		let year = today.getFullYear();
+		let year2 = todayStart.getFullYear();
+		let month = ('0' + (today.getMonth() + 1)).slice(-2);
+		let month2 = ('0' + (todayStart.getMonth() + 1)).slice(-2);
+		let day = ('0' + today.getDate()).slice(-2);
+		let dateString = year + '-' + month + '-' + day;
+		let dateString2 = year2 + '-' + month2 + '-' + day;
+		$("#sCalendar02").val(dateString);
+		$("#sCalendar01").val(dateString2);
+	});
+	$("#liPeriods").on("click", function() {
+
+		$("#sCalendar01").val("");
+		$("#sCalendar02").val("");
+	});
+
+	/* 마일리지 조회 form으로 ajax 보내기 */
+	$('#mileage--search').on("click", function() {
+
+		let chkArr = [];
+		$("input[type=checkbox]:checked").each(function() {
+			let chk = $(this).val()
+			chkArr.push(chk);
+		});
+
+
+		let form = $("form").serialize();
+		console.log("form : " + form);
+		// ? (@requ Stirn , sTr s, f )
+		// json -- body --> @requestBody
+		let startTime = $("#sCalendar01").val()
+		let endTime = $("#sCalendar02").val()
+		$.ajax({
+			url: "/api/selectMileageList",
+			type: "get",
+			contentType: "application/json; charset=utf-8",
+			dataType: "json",
+
+			traditional: true,
+
+		}).done(function(response) {
+			$("#savemileageList--tr--thead").empty();
+			$("#savemileageList--tr--tbody").empty();
+			$("#usemileageList--tr--thead").empty();
+			$("#usemileageList--tr--tbody").empty();
+			$("#expirationDatemileageList--tr--thead").empty();
+			$("#expirationDatemileageList--tr--tbody").empty();
+			var savehead = '';
+			savehead += '<tr>';
+			savehead += '<th>' + '적립 금액' + '</td>';
+			savehead += '<th>' + '적립 일자' + '</td>';
+			savehead += '<th>' + '유효기간' + '</td>';
+			savehead += '</tr>';
+			$("#savemileageList--tr--thead").append(savehead);
+			let savebody = '';
+			savebody += '<tr>';
+			savebody += '<td colspan="3">' + '조회할 데이터가 없습니다.' + '</td>';
+			savebody += '</tr>';
+			$("#savemileageList--tr--tbody").append(savebody);
+
+			var usehead = '';
+			usehead += '<tr>';
+			usehead += '<th>' + '사용 금액' + '</td>';
+			usehead += '<th>' + '사용 일자' + '</td>';
+			usehead += '<th>' + '사용처' + '</td>';
+			usehead += '</tr>';
+			$("#usemileageList--tr--thead").append(usehead);
+			let usebody = '';
+			usebody += '<tr>';
+			usebody += '<td colspan="3">' + '조회할 데이터가 없습니다.' + '</td>';
+			usebody += '</tr>';
+			$("#usemileageList--tr--tbody").append(usebody);
+
+			var expirationDatehead = '';
+			expirationDatehead += '<tr>';
+			expirationDatehead += '<th>' + '소멸 마일리지' + '</td>';
+			expirationDatehead += '<th>' + '소멸 일자' + '</td>';
+			expirationDatehead += '</tr>';
+			$("#expirationDatemileageList--tr--thead").append(expirationDatehead);
+			let expirationDatebody = '';
+			expirationDatebody += '<tr>';
+			expirationDatebody += '<td colspan="3">' + '조회할 데이터가 없습니다.' + '</td>';
+			expirationDatebody += '</tr>';
+			$("#expirationDatemileageList--tr--tbody").append(expirationDatebody);
+
+			let chk_arr = [];
+			$("input[type=checkbox]:checked").each(function() {
+				let chk = $(this).val()
+				chk_arr.push(chk);
+			});
+
+
+			if ($.inArray('isUpSearch', chk_arr) === -1) {
+				$("#savemileageList--tr--thead").empty();
+				console.log('savemileageList');
+			}
+			if ($.inArray('isUseSearch', chk_arr) === -1) {
+				$("#usemileageList--tr--thead").empty();
+			}
+			if ($.inArray('isExpireSearch', chk_arr) === -1) {
+				$("#expirationDatemileageList--tr--thead").empty();
+			}
+			for (i = 0; i < response.length; i++) {
+				function addComma(value) {
+					if (value === null) {
+						return ""; // null인 경우 빈 문자열("") 반환
+					}
+					return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+				}
+				let startDate1 = new Date($("#sCalendar01").val());
+				let endDate1 = new Date($("#sCalendar02").val());
+				let saveDate = new Date(response[i].mileageDate);
+				/* 적립 마일리지 조회 */
+				if (response[i].saveMileage !== null && response[i].saveMileage !== 0) {
+					if (chk_arr[0] == 'isUpSearch' || chk_arr[0] == 'isAllSearch') {
+						if (startDate1 < saveDate && saveDate < endDate1) {
+							$("#savemileageList--tr--tbody").empty();
+
+
+							let body = '';
+							body += '<tr>';
+							body += '<td>' + addComma(response[i].saveMileage) + '</td>';
+							body += '<td>' + (response[i].mileageDate).split('T')[0] + '</td>';
+							body += '<td>' + (response[i].expirationDate).split('T')[0] + '</td>';
+							body += '</tr>';
+							$("#savemileageList--tr--tbody").append(body);
+						}
+					}
+				}
+				/* 사용 마일리지 조회 */
+
+				let useDate1 = new Date(response[i].mileageDate);
+				if (response[i].useMileage !== null && response[i].useMileage !== 'null') {
+					console.log(response[i])
+					if (chk_arr[0] == 'isUseSearch' || chk_arr[0] == 'isAllSearch' || chk_arr[1] == 'isUseSearch') {
+						let body = '';
+						if (startDate1 < useDate1 && useDate1 < endDate1) {
+							$("#usemileageList--tr--tbody").empty();
+							body += '<tr>';
+							body += '<td>' + addComma(response[i].useMileage) + '</td>';
+							body += '<td>' + (response[i].mileageDate).split('T')[0] + '</td>';
+							body += '<td>' + response[i].description + '</td>';
+							body += '</tr>';
+							$("#usemileageList--tr--tbody").append(body);
+						}
+					}
+				}
+				/* 소멸 마일리지 조회 */
+				let endDate = new Date($("#sCalendar02").val());
+				let expirationDate = new Date(response[i].expirationDate);
+				if (response[i].expirationDate != null) {
+					if (chk_arr[0] == 'isExpireSearch' || chk_arr[0] == 'isAllSearch' || chk_arr[1] == 'isExpireSearch' || chk_arr[2] == 'isExpireSearch') {
+						if (endDate >= expirationDate) {
+							$("#expirationDatemileageList--tr--tbody").empty();
+							let body = '';
+							body += '<tr>';
+							body += '<td>' + addComma(response[i].saveMileage) + '</td>';
+							body += '<td>' + (response[i].expirationDate).split('T')[0] + '</td>';
+							body += '</tr>';
+							$("#expirationDatemileageList--tr--tbody").append(body);
+						}
+
+					}
+
+				}
+			}
+		}).fail(function(error) {
+			alert("서버오류");
+		});
+	});
+});
+
+```
+</details>
+💬 *마일리지 샵 - email SMTP*
+<table border="0" >
+    <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/10490911-e60a-4509-be68-eb94228ebd48"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/d44691a8-e0b5-4fa8-9c2b-b92ccb6c86db"> </img></td>
+   </tr>
+</table>
+
+- 구매 성공 시 email SMTP로 기프티콘 이미지 전송
+
+💬 *마일리지 샵 - 마일리지 조회 페이지*
+
+<table border="0" >
+    <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/7d815e17-29ae-49aa-b046-475a5dc30007"> </img></td>
+   </tr>
+</table>
+
+- 기간 별로 선택하여 적립 / 사용 / 소멸 마일리지 조회
+- 구매 내역 / 취소 내역 기간 별로 마일리지 샵 구매 내역 조회
+
+
+
+
+## 🚀 합성 이미지
+
+
