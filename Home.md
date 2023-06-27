@@ -578,9 +578,6 @@
   
 ```java
 <%@page import="com.green.airline.utils.Define"%>
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 
 <c:choose>
 	<c:when test="${\"관리자\".equals(principal.userRole)}">
@@ -639,642 +636,2327 @@
 ```
 </details>
 
+<br>
+
+### 3️⃣ 아이디 / 비밀번호 찾기
+💬 *네이버 
+
+이메일 SMTP 프로토콜을 이용한 비밀번호 변경 기능*
+
+<table border="0" >
+    <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/733cef1b-1171-4d27-891b-00ece40a4af1"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/fdf02f6f-cf81-4e08-94cc-db8d5e8a0b07"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/99cef10d-a2a6-409e-b53c-9c78776fa125"> </img></td>
+   </tr>
+</table>
+
+
 <details>
-<summary> 👉🏻 UserController.java </summary>
+<summary> 👉🏻 userIdSearch.jsp  </summary>
   
 ```java
-@GetMapping("/login")
-	public String loginPage(Model model) {
 
-		int notCategory = 1;
-		model.addAttribute("notCategory", notCategory);
+<%@ include file="/WEB-INF/view/layout/header.jsp"%>
 
-		return "/user/login";
-	}
+<main>
+   <form action="/findByUserId" method="get">
+      <div>
+         <h2 class="title">
+            <a href="userIdSearch" style="color: #1A3C7E">아이디 찾기</a>
+            &nbsp;&nbsp;
+            <a href="userPwSearch" style="color: gray">비밀번호 찾기</a>
+         </h2>
+         <div class="form-group">
+            <label for="usr">회원이름</label> <input type="text" class="form-control" id="korName" value="정다운" name="korName">
+         </div>
 
+         <div class="form-group">
+            <label for="usr">이메일</label> <input type="text" class="form-control" id="email" value="ekdns8276@naver.com" name="email">
+         </div>
+         <div class="form-group">
+            <label for="usr">생년월일</label> <input type="text" class="form-control" id="birthDate" value="1998-12-16" name="birthDate" class="datepicker input_cal" placeholder="생년월일 " data-dateformat="y.mm.dd D" data-type="single_infinite">
+         </div>
+         <button type="submit"class="btn">아이디 찾기</button>
+      </div>
+   <div class="serchId" id="serchId">
+   <input type="text" value="${response.korName}님의 아이디는 ${response.id} 입니다." readonly="readonly">
+   
+   </div>
+   </form>
+</main>
+
+<script type="text/javascript">
+let korName = '<c:out value="${response.korName}"></c:out>';
+let id = '<c:out value="${response.id}"></c:out>';
+      $("#birthDate").datepicker({
+            dateFormat: "yy.mm.dd",
+            changeMonth: true,
+            changeYear: true
+            // 추가적인 옵션 설정
+          });
+      
+      if(id == ''){
+         $('#serchId').hide();
+      } else{
+         $('#serchId').show();
+      }
+
+</script>
+
+<input type="hidden" name="menuName" id="menuName" value="">
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
 ```
 </details>
-=======================================================
+
+
 <details>
-<summary> 👉🏻 OrderController.jsp </summary>
+<summary> 👉🏻 userPwSearch.jsp </summary>
   
 ```java
-@GetMapping("/purchase")
-	public String orderPage(HttpServletRequest request, Model model) {
-		// 세션에서 아이디 가져오기
-		LoginResponseDto principal = (LoginResponseDto)session.getAttribute(Define.PRINCIPAL);
-		// 쿠키에서 구매자가 선택한 사이즈와 상품 가져오기
-		String sizeName = "";
-		String prodId = "";
-		String modelNumber = "";
-		Cookie[] cookies = request.getCookies();
-		if(cookies != null) {
-			for(Cookie c : cookies) {
-				if(c.getName().equals("size")) {
-					sizeName = c.getValue();
-				} else if (c.getName().equals("product")) {
-					prodId = c.getValue();
-				} else if (c.getName().equals("modelNumber")) {
-					modelNumber = c.getValue();
-				}
-			}
-		}
-		User loginUser = userService.readUserByUsername(principal.getUsername());
-		ProductResponseDto responseProduct = productService.readProductByModelNumberAndSize(modelNumber, sizeName);
-		model.addAttribute("product", responseProduct);
-		model.addAttribute("loginUser", loginUser);
-			
-		return "/product/order";
-	}
-	
-	@GetMapping("/goPurchase")
-	public String gotoOrderPage() {
-		return "redirect:/order/purchase";
-	}
-	
-	@GetMapping("/purchase/{cartId}")
-	public String orderPage(@PathVariable Integer cartId, Model model) {
-		Cart responseCart = cartService.readCartById(cartId);
-		ProductResponseDto responseProduct = productService.readProductById(responseCart.getProdId());
-		User responseUser = userService.readUserByUserId(responseCart.getUserId());
-		model.addAttribute("cart", responseCart);
-		model.addAttribute("product", responseProduct);
-		model.addAttribute("loginUser", responseUser);
-		
-		return "/product/order";
-	}
-	
-	@PostMapping("/purchase")
-	public void purchase(String size, Integer prodId, String modelNumber, HttpServletResponse response) {
-		Cookie sizeCookie = new Cookie("size", size);
-		sizeCookie.setMaxAge(60 * 60); // 1시간 쿠키 유지
-		Cookie prodCookie = new Cookie("product", prodId + "");
-		prodCookie.setMaxAge(60 * 60); // 1시간 쿠키 유지
-		Cookie modelNumCookie = new Cookie("modelNumber", modelNumber);
-		prodCookie.setMaxAge(60 * 60); // 1시간 쿠키 유지
-		response.addCookie(sizeCookie);
-		response.addCookie(prodCookie);
-		response.addCookie(modelNumCookie);
-	}
-	
-	@PostMapping("/input-order")
-	public String inputOrder(OrderRequestDto orderRequestDto, Model model) {
-		LoginResponseDto principal = (LoginResponseDto)session.getAttribute(Define.PRINCIPAL);
-		orderService.createOrder(orderRequestDto, principal.getUsername());
-		User user = userService.readUserByUsername(principal.getUsername());
-		OrderCompleteDto order = orderService.readByUserIdLimitOne(user.getId());
-		model.addAttribute("order", order);
-		
-		return "/product/orderComplete";
-	}
-	
-	// 구매 확정 기능 
-	@GetMapping("/updateDeliveryStatus")
-	public String updateDeliveryStatus(@RequestParam Integer id) {
-		orderService.updateDeliveryStatus(id);
-		return "redirect:/user/myinfoProc?currentPage=1&begin=0&range=5";
-	}
+
+<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+
+<main>
+   <div>
+      <h2 class="title">
+         <a href="/userIdSearch" style="color: gray">아이디 찾기</a>
+         &nbsp;&nbsp;
+         <a href="/userPwSearch" style="color: #1A3C7E">비밀번호 찾기</a>
+      </h2>
+
+      <form action="">
+         <div class="form-group">
+            <label for="id">id:</label> <input type="text" class="form-control" id="id" value="abc" name="id"> <label for="email">email:</label> <input type="text" class="form-control" id="email"
+               value="ekdns8276@naver.com" name="email">
+         </div>
+      </form>
+      <button id="findPassword" class="btn ">이메일 전송</button>
+      <div class="form-group" id="checkCode" style="display: none;">
+         <label for="code">인증 확인 : </label> <input type="text" class="form-control" id="code" value="" name="code">
+         <button id="codeCheck" class="btn ">인증</button>
+      </div>
+      <div id="passwordInput" style="display: none;">
+         <form action="updatePassword" method="post" id="updateForm">
+            <label>변경할 비밀번호:</label> <input type="password" class="form-control" id="password" value="wjdekdns" name="password"> <label for="checkPassword">비밀번호 확인:</label> <input type="password"
+               class="form-control" id="checkPassword" value="wjdekdns" name="checkPassword"> <input type="hidden" id="userId" name="userId">
+            <button id="updatePwBtn" class="btn ">변경하기</button>
+         </form>
+      </div>
+   </div>
+</main>
+<script type="text/javascript">
+   $("#findPassword").on("click", function() {
+      let form = $("form").serialize();
+
+      $.ajax({
+         url : "/searchId?" + form,
+         type : "get",
+         dataType : "text"
+      }).done(function(response1) {
+         console.log("response1: " + response1);
+         $("#password").attr('type', 'text');
+         $("#id").attr('readonly', 'readonly');
+         $("#email").attr('readonly', 'readonly');
+         $("#findPassword").attr("disabled", true);
+         if (response1 == 0) {
+            $.ajax({
+               url : "/sendNewPw?" + form,
+               type : "get",
+               dataType : 'text'
+
+            }).done(function(response) {
+               $("#checkCode").show();
+               $("#codeCheck").on("click", function() {
+                  let writeCode = $("#code").val();
+                  if (response == writeCode) {
+                     $("#passwordInput").show();
+                     $("#code").attr('readonly', 'readonly');
+                     $("#codeCheck").attr("disabled", true);
+                     let id = $("#id").val();
+                     $("#userId").val(id);
+                  } else {
+                     alert("인증 코드를 확인하세요.");
+                  }
+               });
+            }).fail(function(error) {
+               alert("서버 오류");
+            });
+         } else {
+            alert("아이디를 확인하세요.");
+            location.reload();
+         }
+      }).fail(function(error) {
+         alert("서버 오류");
+      });
+   });
+
+   $("#updateForm").on("submit", function(e) {
+      let checkPassword = $("#checkPassword").val();
+      let password = $("#password").val();
+      if (password != checkPassword) {
+         e.preventDefault();
+         alert("비밀번호를 확인해 주세요");
+      } else {
+         alert("비밀번호가 변경 되었습니다.");
+      }
+   });
+</script>
+<input type="hidden" name="menuName" id="menuName" value="">
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
 ```
 </details>
+
+
 <details>
-<summary> 👉🏻 OrderService.jsp </summary>
+<summary> 👉🏻 userApiController.java  </summary>
   
 ```java
-@Transactional
-	public void createOrder(OrderRequestDto orderRequestDto, String username) {
-		if (orderRequestDto.getCartId() != null) {
-			Cart inputCart = cartRepository.findById(orderRequestDto.getCartId());
-			User user = userRepository.findByUsername(username);
-			int userId = user.getId();
-			orderRequestDto.setCartId(inputCart.getId());
-			orderRequestDto.setUserId(userId);
-		} else {
-			User user = userRepository.findByUsername(username);
-			int userId = user.getId();
-			orderRequestDto.setUserId(userId);
+
+@RestController
+public class UserApiController {
+	@Autowired
+	private UserService userService;
+	@Autowired
+	private EmailService emailService;
+
+	@GetMapping("/sendNewPw")
+	public String sendNewPw(@RequestParam("email") String email) {
+		String code = null;
+		try {
+			code = emailService.sendPwCodeMessage(email);
+			System.out.println("인증코드 : " + code);
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-		int resultRow = orderRepository.insertOrder(orderRequestDto);
-		if (resultRow != 1) {
-			System.out.println("구매 실패");
-		}
+
+		return code;
 	}
 
-	/**
-	 * 구매확정기능
-	 * @param id
-	 * @return
-	 */
-	@Transactional
-	public int updateDeliveryStatus(Integer id) {
-		int result = orderRepository.updateDeliveryStatus(id);
-		if (result == 0) {
-			System.out.println("구매 확정 실패 ");
+	@GetMapping("/searchId")
+	public int sendNewPw1(@RequestParam("id") String id) {
+		int result = 1;
+		System.out.println("id : " + id);
+		User user = userService.readByid(id);
+		if (user.getId() != id) {
+			result = 0;
 		}
 		return result;
 	}
+
+	@GetMapping("/existsById")
+	public boolean existsById(@RequestParam String id) {
+		User userId = userService.readUserById(id);
+
+		if (userId == null) {
+			return true;
+		} else {
+			return false;
+		}
+	}
 	
-	@Transactional
-	public Order readById(Integer id) {
-		Order orderEntity = orderRepository.findById(id);
-		return orderEntity;
-	}
+}
 
-	// 구매 확인 페이지
-	@Transactional
-	public OrderCompleteDto readByUserIdLimitOne(Integer userId) {
-		OrderCompleteDto orderEntity = orderRepository.findByUserIdLimitOne(userId);
-		return orderEntity;
-	}
 ```
 </details>
-<details>
-<summary> 👉🏻 ReviewController.jsp </summary>
-  
-```java
-// 리뷰 게시물 조회 기능
-	@GetMapping("/style")
-	public String styleOrder(@RequestParam(name = "type", defaultValue = "orderByRecent", required = false) String type,
-			Model model) {
-		List<ReviewResponseDto> reviewList = reviewService.readReviewByType(type);
-		List<ReviewCategory> reviewCategoryList = reviewCategoryService.readCategorys();
 
-		// 리뷰 게시물 조회 기능
-		model.addAttribute("reviewList", reviewList);
-		// 리뷰 카테고리
-		model.addAttribute("reviewCategoryList", reviewCategoryList);
-
-		return "/review/style";
-	}
-
-	// 상품 카테고리 별 출력
-	@GetMapping("/prod-category/{reviewCategoryId}")
-	public String categoryProd(Model model, @PathVariable Integer reviewCategoryId) {
-		List<ReviewResponseDto> reviewList = reviewService.readReviewByProdId(reviewCategoryId);
-		List<ReviewCategory> reviewCategoryList = reviewCategoryService.readCategorys();
-
-		model.addAttribute("reviewList", reviewList);
-		model.addAttribute("reviewCategoryList", reviewCategoryList);
-
-		return "/review/style";
-	}
-
-	// 리뷰 상세 페이지
-	@GetMapping("/detail/{id}")
-	public String style(Model model, @PathVariable Integer id) {
-		List<ReviewCategory> reviewCategoryList = reviewCategoryService.readCategorys();
-		ReviewResponseDto review = reviewService.readDetailById(id);
-		
-		LoginResponseDto principal = (LoginResponseDto) session.getAttribute(Define.PRINCIPAL);
-		if (principal != null) {
-			User user = userService.readUserByUsername(principal.getUsername());
-			Liketo heart = liketoService.readByUserIdAndReviewId(user.getId(), id);
-			model.addAttribute("heart", heart);
-			model.addAttribute("reviewCategoryList", reviewCategoryList);
-			model.addAttribute("review", review);
-			
-		} else {
-			model.addAttribute("reviewCategoryList", reviewCategoryList);
-			model.addAttribute("review", review);
-			model.addAttribute("heart", null);
-		}
-		
-		return "/review/detail";
-	}
-
-	// myInfo의 내 후기로 들어가기
-	@GetMapping("/myReview")
-	public String myReview(Model model) {
-		// list 받아야 됨 id
-		LoginResponseDto principal = (LoginResponseDto) session.getAttribute(Define.PRINCIPAL);
-
-		List<ReviewResponseDto> reviewList = reviewService.findMyReviewByUserName(principal.getUsername());
-		if (reviewList.isEmpty()) {
-			model.addAttribute("reviewList", null);
-		} else {
-			model.addAttribute("reviewList", reviewList);
-		}
-
-		return "/review/myReview";
-	}
-
-	// 후기 작성 페이지로 이동
-	@GetMapping("/reviewInsert/{orderId}")
-	public String reviewInsert(Model model, @PathVariable Integer orderId) {
-
-		ProductResponseDtoForReview product = reviewService.readByOrderId(orderId);
-		List<ReviewCategory> reviewCategoryList = reviewCategoryService.readCategorys();
-
-		model.addAttribute("product", product);
-		model.addAttribute("orderId", orderId);
-		model.addAttribute("reviewCategoryList", reviewCategoryList);
-
-		return "/review/reviewInsert";
-	}
-
-	// 후기 올리는 기능
-	@PostMapping("/reviewInsert-proc")
-	public String reviewInsertProc(ReviewRequestDto reviewRequestDto, BindingResult bindingResult) {
-		
-		LoginResponseDto principal = (LoginResponseDto) session.getAttribute(Define.PRINCIPAL);
-		
-		MultipartFile file = reviewRequestDto.getFile();
-		if (file.isEmpty() == false) {
-			
-			if (file.getSize() > Define.MAX_FILE_SIZE) {
-				throw new CustomRestfullException("파일 크기가 50MB 이상일 수 없습니다.", HttpStatus.BAD_REQUEST);
-			}
-
-			try {
-				String saveDirectory = Define.UPLOAD_DIRECTORY;
-				File dir = new File(saveDirectory);
-
-				if (dir.exists() == false) {
-					dir.mkdirs();
-				}
-
-				UUID uuid = UUID.randomUUID();
-				String fileName = uuid + "_" + file.getOriginalFilename();
-				String uploadPath = Define.UPLOAD_DIRECTORY + File.separator + fileName;
-
-				File destiination = new File(uploadPath);
-				file.transferTo(destiination);
-
-				reviewRequestDto.setOriginFileName(file.getOriginalFilename());
-				reviewRequestDto.setUploadFileName(fileName);
-			} catch (Exception e) {
-				System.out.println("파일 업로드 오류");
-			}
-		}
-		
-		if(reviewRequestDto.getOriginFileName() == null || reviewRequestDto.getOriginFileName().isEmpty()) {
-			throw new CustomRestfullException("사진을 첨부해주세요", HttpStatus.BAD_REQUEST);
-		}
-		// orderId 기반으로 상품 id 검색
-		Order responseOrder = orderService.readById(reviewRequestDto.getOrderId());
-		reviewRequestDto.setProdId(responseOrder.getProductId());
-		reviewService.createReview(principal.getUsername(), reviewRequestDto);
-		return "redirect:/user/myinfoProc?currentPage=1&begin=0&range=5";
-	}
-
-	// 내 리뷰 수정페이지로 이동
-	@GetMapping("/reviewUpdate/{id}")
-	public String reviewUpdate(Model model, @PathVariable Integer id) {
-		List<ReviewCategory> reviewCategoryList = reviewCategoryService.readCategorys();
-		model.addAttribute("reviewCategoryList", reviewCategoryList);
-		model.addAttribute("reviewId", id);
-
-		return "/review/myReviewUpdate";
-	}
-
-	@PostMapping("/reviewUpdate-proc")
-	public String reviewUpdateProc(Model model, Integer id, ReviewRequestDto reviewRequestDto, BindingResult bindingResult) {
-		List<ReviewCategory> reviewCategoryList = reviewCategoryService.readCategorys();
-		MultipartFile file = reviewRequestDto.getFile();
-
-		if (file.isEmpty() == false) {
-
-			if (file.getSize() > Define.MAX_FILE_SIZE) {
-				throw new CustomRestfullException("파일 크기가 50MB 이상일 수 없습니다.", HttpStatus.BAD_REQUEST);
-			}
-
-			try {
-				String saveDirectory = Define.UPLOAD_DIRECTORY;
-				File dir = new File(saveDirectory);
-
-				if (dir.exists() == false) {
-					dir.mkdirs();
-				}
-
-				UUID uuid = UUID.randomUUID();
-				String fileName = uuid + "_" + file.getOriginalFilename();
-				String uploadPath = Define.UPLOAD_DIRECTORY + File.separator + fileName;
-
-				File destiination = new File(uploadPath);
-				file.transferTo(destiination);
-
-				reviewRequestDto.setOriginFileName(file.getOriginalFilename());
-				reviewRequestDto.setUploadFileName(fileName);
-			} catch (Exception e) {
-				System.out.println("파일 업로드 오류");
-			}
-		}
-		
-		if(reviewRequestDto.getOriginFileName() == null || reviewRequestDto.getOriginFileName().isEmpty()) {
-			throw new CustomRestfullException("사진을 첨부해주세요", HttpStatus.BAD_REQUEST);
-		}
-		reviewService.updateMyReviewById(id, reviewRequestDto);
-		model.addAttribute("reviewCategoryList", reviewCategoryList);
-
-		return "redirect:/review/myReview";
-	}
-
-	// 리뷰 삭제 기능
-	@GetMapping("/delete/{id}")
-	public String delete(@PathVariable Integer id) {
-		reviewService.deleteMyReviewById(id);
-
-		return "redirect:/review/myReview";
-	}
-```
-</details>
-<details>
-<summary> 👉🏻 ReviewService.jsp </summary>
-  
-```java
-// 최신순, 인기순 기능
-	public List<ReviewResponseDto> readReviewByType(String type) {
-		List<ReviewResponseDto> list = reviewRepository.findByType(type);
-		return list;
-	}
-
-	// 리뷰 카테고리 아이디 기반 게시물 출력
-	public List<ReviewResponseDto> readReviewByProdId(Integer reviewCategoryId) {
-		List<ReviewResponseDto> list = reviewRepository.findByProdCategoryId(reviewCategoryId);
-		return list;
-	}
-
-	// id 기반 상세 페이지 출력
-	public ReviewResponseDto readDetailById(Integer id) {
-		ReviewResponseDto reviewDto = reviewRepository.findDetailById(id);
-		return reviewDto;
-	}
-
-	// userId 기반 리뷰 페이지 출력
-	public ReviewResponseDto readReviewByUserId(Integer userId) {
-		ReviewResponseDto reviewDto = reviewRepository.findReviewByUserId(userId);
-		return reviewDto;
-	}
-
-	// 리뷰 작성 페이지에 넘길 상품 정보 조회 기능
-	@Transactional
-	public ProductResponseDtoForReview readByOrderId(Integer orderId) {
-		Integer prodId = reviewRepository.findByOrderId(orderId);
-		ProductResponseDtoForReview product = productRepository.findProductById(prodId);
-		return product;
-	}
-
-	@Transactional
-	public void createReview(String username, ReviewRequestDto reviewRequestDto) {
-		User user = userRepository.findByUsername(username);
-		reviewRequestDto.setUserId(user.getId());
-		int resultCnt = reviewRepository.insertReview(reviewRequestDto);
-		if (resultCnt != 1) {
-			System.out.println("insert 실패");
-		}
-	}
-
-	public List<ReviewResponseDto> findReviewByUsername(String userName) {
-		List<ReviewResponseDto> list = reviewRepository.findReviewListByUserName(userName);
-
-		return list;
-	}
-
-	// userName 기반 내 리뷰 확인하기
-	@Transactional
-	public List<ReviewResponseDto> findMyReviewByUserName(String userName) {
-
-		List<ReviewResponseDto> list = reviewRepository.findMyReviewByUserName(userName);
-		return list;
-	}
-
-	// 리뷰 삭제 기능
-	public void deleteMyReviewById(Integer id) {
-		int resultCnt = reviewRepository.deleteMyReviewById(id);
-
-		if (resultCnt != 1) {
-			System.out.println("리뷰 삭제 실패");
-		}
-
-	}
-
-	@Transactional
-	public void updateMyReviewById(Integer id, ReviewRequestDto reviewRequestDto) {
-		int resultCnt = reviewRepository.updateMyReviewById(reviewRequestDto);
-
-		if (resultCnt != 1) {
-			System.out.println("리뷰 수정 실패");
-		}
-	}
-```
-</details>
 <br>
 
-### 3️⃣ Paging 처리
-💬 *상품이 너무 많을 때는 페이지를 이용하여 깔끔하게 정리할 수 있습니다.*
-
-![paging](https://user-images.githubusercontent.com/124985978/235826694-d612aa17-4b4a-4d1d-afa2-fa3ffe42240f.png)
+### 4️⃣ 항공권 예약 / 날짜 선택
+💬 *ajax를 이용하여 출발지 / 도착지 선택이 가능합니다. ( 나이 계산기 기능 추가 )*
 
 
-- 페이지를 숫자를 눌러 편하게 이동할 수 있습니다.
+<table border="0" >
+    <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/0831be29-1c67-401a-9d5d-877ed8e7fddd"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/0f968387-e379-47a7-9bb4-1bc43380b4f9"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/87c8175b-a23d-4441-bcd5-d7d3f798f5be"> </img></td>
+         <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/accd2562-5406-4240-bcaf-e5118ad2028e"> </img></td>
+   </tr>
+</table>
 
-<details>
-<summary> 👉🏻 shop.jsp  </summary>
-  
-```java
-         <div class="page">
-         <c:choose>
-            <c:when test="${currentPage==1}">
-            </c:when>
-            <c:otherwise>
-               <a href="/shopCategorySelect?currentPage=1&type=${type}&begin=${8*(1-1)}&range=8"><p><</p></a>
-            </c:otherwise>
-         </c:choose>
-         <c:forEach var="i" begin="${startPage}" end="${endPage}">
-            <a href="/shopCategorySelect?currentPage=${i}&type=${type}&begin=${8*(i-1)}&range=8"><p>${i}</p></a>
-         </c:forEach>
-         <c:choose>
-            <c:when test="${currentPage==page}">
-            </c:when>
-            <c:otherwise>
-               <a href="/shopCategorySelect?currentPage=${page}&type=${type}&begin=${8*(page-1)}&range=8"><p>></p></a>
-            </c:otherwise>
-         </c:choose>
-      </div>
-   </div>
-</div>
-```
-</details>
-<details>
-<summary> 👉🏻 productController.java </summary>
-  
-```java
-        // 브랜드 전체 보기 페이지 들어가기
-	@GetMapping("/brandPage")
-	public String brandPage(@RequestParam(required = false) Integer currentPage,
-			@RequestParam(required = false) Integer begin, @RequestParam(required = false) Integer range, Model model) {
-		List<BrandResponseDto> brandList = productService.readBrandAll(begin, range);
-		Double productCount = productService.readBrandAllCount();
-		Double count = Math.ceil(productCount);
-		Integer page = (int) Math.ceil(count / 8);
-		Integer startPage = currentPage - 5;
-		if (startPage <= 0) {
-			startPage = 1;
-		}
-		Integer endPage = startPage + 9;
-		if (endPage >= page) {
-			endPage = page;
-		}
-		model.addAttribute("currentPage", currentPage);
-		model.addAttribute("page", page);
-		model.addAttribute("startPage", startPage);
-		model.addAttribute("endPage", endPage);
-		model.addAttribute("page", page);
-		model.addAttribute("brandList", brandList);
-		return "/user/brandPage";
-	}
-```
-</details>
-<details>
-<summary> 👉🏻 productService.java </summary>
-  
-```java
-        // 브랜드 모두 보기
-	public List<BrandResponseDto> readBrandAll(Integer begin, Integer range) {
-		List<BrandResponseDto> responseProductList = productRepository.findBrandAll(begin, range);
-		return responseProductList;
-	}
-	// 브랜드 모두 보기 카운터
-	public Double readBrandAllCount() {
-		Double responseProductListCount = productRepository.findBrandAllCount();
-		return responseProductListCount;
-	}
-```
-</details>
-<details>
-<summary> 👉🏻 product.xml  </summary>
-  
-```java
-        <select id="findBrandAll" resultType="com.tenco.tencoshop.dto.BrandResponseDto">
-		select *
-		from brand_tb
-		limit #{begin},
-		#{range}
-	</select>
-
-	<select id="findBrandAllCount" resultType="Double">
-		select count(*)
-		from brand_tb
-	</select>
-```
-</details>
-<br>
-
-### 4️⃣ 검색 기능
-💬 *찾고싶은 상품이 있을 때 검색기능을 이용하여 쉽게 찾을 수 있습니다.*
-
-![search](https://user-images.githubusercontent.com/124985978/235826706-d6cc388b-021c-49fd-93d6-dd9ca7df0ec6.png)
-
-- 페이지가 너무 많아 상품을 찾기 힘들 때 검색 기능을 이용할 수 있습니다.
 
 <details>
-<summary> 👉🏻search.jsp  </summary>
+<summary> 👉🏻selectSchedule.jsp  </summary>
   
 ```java
-   <div class="search-container">
-      <form action="/product/search-proc" method = "get">
-      <div class="search">
-        <input type="text" id="search" name="title" placeholder="브랜드명,모델명 등"> 
-            <input type="hidden" id="search" name="currentPage" value="1"> 
-            <input type="hidden" id="search" name="begin" value="0"> 
-            <input type="hidden" id="search" name="range" value="8" >
-            <input type="submit" value="검색">
-      </div>
-      <div class="producct">
-         </div>
-      </form>
-   </div>
-```
-</details>
-<details>
-<summary> 👉🏻 searchProc </summary>
-  
-```java
-	<div class="search-container">
-		<form action="/product/search-proc" method="get">
-			<div class="search">
-				<input type="text" id="search" name="title" placeholder="브랜드명,모델명 등"> <input type="hidden" id="search" name="currentPage" value="1"> <input type="hidden" id="search" name="begin"
-					value="0"> <input type="hidden" id="search" name="range" value="8"> <input type="submit" value="검색">
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+		<script>let manager = 1</script>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+		<script>let manager = 0</script>
+	</c:otherwise>
+</c:choose>
+
+<link rel="stylesheet" href="/css/ticket.css">
+
+<!-- 항공권 선택 페이지 -->
+
+<main>
+
+	<h2 class="page--title">
+		<c:choose>
+			<c:when test="${\"관리자\".equals(principal.userRole)}">
+				운항 스케줄 조회
+			</c:when>
+			<c:otherwise>
+				항공권 예약
+			</c:otherwise>
+		</c:choose>
+	</h2>
+	<hr>
+	<br>
+	
+	<!-- 왕복/편도, 출발지/도착지, 탑승일, 탑승객 수/연령 -->
+	<div class="d-flex align-items-center flex-column" style="width: 100%;">
+		<div style="width: 1016px" class="size--limit--div">
+			<div>
+				<h5>여정/날짜 선택</h5>
+				<ul class="ticket--type">
+					<li id="ticketType1" onclick="selectedType(1);" class="selected--type">왕복
+					<li id="ticketType2" onclick="selectedType(2);">편도
+				</ul>
 			</div>
+			
+			<br>
+
+			<div class="d-flex">
+				<!-- 출발지 -->
+				<div id="departureDiv">
+					<input type="text" name="departure" placeholder="출발지" id="departure" autocomplete="off">
+					<!-- 자동완성 및 공항 선택 -->
+					<div class="airport--div" id="departureAirport">
+						<div class="d-flex justify-content-between" style="margin-bottom: 15px;">
+							<h5>자동 완성</h5>
+							<button class="close--button" onclick="$('#departureAirport').hide();" type="button">
+								<span class="material-symbols-outlined">close</span>
+							</button>
+						</div>
+						<ul class="autocomplete--list" id="departureList"></ul>
+						<div class="d-flex justify-content-center" style="width: 100%">
+							<button class="all--airport departure--button" type="button">
+								<ul class="d-flex justify-content-center" style="margin: 0;">
+									<li><span class="material-symbols-outlined material--li" style="font-size: 22px;">location_on</span>
+									<li style="font-size: 15px;">전체 공항 조회
+								</ul>
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- 출발지 도착지 서로 바꾸는 버튼 -->
+				<button id="airportSwapBtn" onclick="airportSwap();" type="button">
+					<span class="material-symbols-outlined" style="color: #4c4c4c; font-size: 28px;">swap_horiz</span>
+				</button>
+
+				<!-- 도착지 -->
+				<div id="destinationDiv">
+					<input type="text" name="destination" placeholder="도착지" id="destination" autocomplete="off">
+					<!-- 자동완성 및 공항 선택 -->
+					<div class="airport--div" id="destinationAirport">
+						<div class="d-flex justify-content-between" style="margin-bottom: 15px;">
+							<h5>자동 완성</h5>
+							<button class="close--button" onclick="$('#destinationAirport').hide();" type="button">
+								<span class="material-symbols-outlined">close</span>
+							</button>
+						</div>
+						<ul class="autocomplete--list" id="destinationList"></ul>
+						<div class="d-flex justify-content-center" style="width: 100%">
+							<button class="all--airport destination--button" type="button">
+								<ul class="d-flex justify-content-center" style="margin: 0;">
+									<li><span class="material-symbols-outlined material--li" style="font-size: 22px;">location_on</span>
+									<li style="font-size: 15px;">전체 공항 조회
+								</ul>
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- 탑승일 선택 -->
+				<div id="flightDateDiv">
+					<input type="text" name="flightDate" id="flightDate" placeholder="탑승일" readonly>
+					<!-- 날짜 선택 -->
+					<!-- 왕복 -->
+					<div class="datepicker--div--type1">
+						<div class="d-flex justify-content-between" style="margin-bottom: 15px;">
+							<h5>날짜 선택</h5>
+							<button class="close--button" onclick="$('.datepicker--div--type1').hide();" type="button">
+								<span class="material-symbols-outlined">close</span>
+							</button>
+						</div>
+						<div style="background-color: #f3f3f3; padding: 10px; margin-bottom: 10px;">
+							<div class="datepicker--div">
+								<label for="flightDate1">가는 날</label> <input type="text" class="datepicker flight--date1" id="flightDate1" readonly>
+							</div>
+							<div class="datepicker--div">
+								<label for="flightDate2">오는 날</label> <input type="text" class="datepicker flight--date2" id="flightDate2" readonly>
+							</div>
+						</div>
+					</div>
+					<!-- 편도 -->
+					<div class="datepicker--div--type2">
+						<div class="d-flex justify-content-between" style="margin-bottom: 15px;">
+							<h5>날짜 선택</h5>
+							<button class="close--button" onclick="$('.datepicker--div--type2').hide();" type="button">
+								<span class="material-symbols-outlined">close</span>
+							</button>
+						</div>
+						<div class="datepicker--div" style="background-color: #f3f3f3; padding: 10px; margin-bottom: 10px;">
+							<label for="flightDate0">가는 날</label> <input type="text" class="datepicker flight--date" id="flightDate0">
+						</div>
+					</div>
+				</div>
+			</div>
+			<br> <br>
+			<c:if test="${\"관리자\".equals(principal.userRole) == false}">
+				<div>
+					<h5>탑승 인원 선택</h5>
+					<div id="ageTypeDiv">
+						<!-- 탑승 인원 선택 -->
+						<div style="margin-right: 58px;">
+							<!-- 성인은 최소 1명 -->
+							<label>성인 (만 12세 이상)</label><br>
+							<div class="age--type--div">
+								<button class="minus--button" type="button">-</button>
+								<input type="number" min="0" max="99" value="1" id="ageType1" readonly>
+								<button class="plus--button" type="button">+</button>
+							</div>
+						</div>
+	
+						<div style="margin-right: 58px;">
+							<label>소아 (만 2세 이상 ~ 12세 미만)</label><br>
+							<div class="age--type--div">
+								<button class="minus--button" type="button">-</button>
+								<input type="number" min="0" max="99" value="0" id="ageType2" readonly>
+								<button class="plus--button" type="button">+</button>
+							</div>
+						</div>
+	
+						<div>
+							<label>유아 (만 2세 미만)</label><br>
+							<div class="age--type--div">
+								<button class="minus--button" type="button">-</button>
+								<input type="number" min="0" max="99" value="0" id="ageType3" readonly>
+								<button class="plus--button" type="button">+</button>
+							</div>
+						</div>
+					</div>
+					<br>
+					<button class="age--calculater" type="button">
+						<ul class="d-flex justify-content-center" style="margin: 0;">
+							<li><span class="material-symbols-outlined material--li" style="font-size: 22px;">calculate</span>
+							<li style="font-size: 15px;">나이 계산기
+						</ul>
+					</button>
+				</div>
+			</c:if>
+			<br>
+			<div class="d-flex justify-content-end" style="width: 100%">
+				<button class="blue--btn--big" id="selectScheduleBtn" type="button">
+					<ul class="d-flex justify-content-center" style="margin: 0;">
+						<li style="margin-right: 3px;">항공권 조회
+						<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 25px; margin-top: 3px;">search</span>
+					</ul>
+				</button>
+			</div>
+		</div>
+
+		<!-- 여기서부터 운항 스케줄 출력 -->
+		<form action="/ticket/selectSeat" method="get">
+			<div class="schedule--list--div" id="scheduleList1">
+				<br>
+				<hr style="width: 100%">
+				<br>
+				<h6 class="d-flex align-items-center" style="margin-bottom: 15px; color: #314f79">
+					<span class="material-symbols-outlined" style="font-size: 20px;">flight</span>&nbsp;
+					<!-- 왕복 : 첫 번째 여정 / 편도 : 편도로 표시 -->
+					<span style="font-size: 18px;"></span>
+				</h6>
+				<h3 class="d-flex align-items-center" style="margin-bottom: 60px;">
+					<!-- 출발지 -->
+					<span style="width: 300px; text-align: right;"></span>
+					<span style="font-size: 23px; margin: 0 50px;">▶</span>
+					<!-- 도착지 -->
+					<span style="width: 300px; text-align: left;"></span>
+				</h3>
+				<table border="1">
+					<thead>
+						<tr>
+							<th>출도착시간</th>
+							<th>항공편명</th>
+							<th>이코노미</th>
+							<th>비즈니스</th>
+							<th>퍼스트</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- AJAX로 행 추가 -->
+					</tbody>
+				</table>
+			</div>
+			<!-- 왕복 선택 시에만 출력 -->
+			<div class="schedule--list--div" id="scheduleList2">
+				<br>
+				<hr style="width: 100%;">
+				<br>
+				<h6 class="d-flex align-items-center" style="margin-bottom: 15px; color: #314f79">
+					<span class="material-symbols-outlined" style="font-size: 20px;">flight</span>&nbsp;
+					<!-- 왕복 : 두 번째 여정 -->
+					<span style="font-size: 18px;"></span>
+				</h6>
+				<h3 class="d-flex align-items-center" style="margin-bottom: 60px;">
+					<!-- 출발지 -->
+					<span style="width: 300px; text-align: right;"></span>
+					<span style="font-size: 23px; margin: 0 50px;">▶</span>
+					<!-- 도착지 -->
+					<span style="width: 300px; text-align: left;"></span>
+				</h3>
+				<table border="1">
+					<thead>
+						<tr>
+							<th>출도착시간</th>
+							<th>항공편명</th>
+							<th>이코노미</th>
+							<th>비즈니스</th>
+							<th>퍼스트</th>
+						</tr>
+					</thead>
+					<tbody>
+						<!-- AJAX로 행 추가 -->
+					</tbody>
+				</table>
+			</div>
+			<c:if test="${\"관리자\".equals(principal.userRole) == false}">
+				<div id="selectSeatBtnDiv">
+					<button type="submit" class="blue--btn--middle" id="selectSeatBtn">
+						<ul class="d-flex justify-content-center" style="margin: 0;">
+							<li style="margin-right: 4px;">좌석 선택
+							<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 25px; margin-top: 3px;">airline_seat_recline_extra</span>
+						</ul>
+					</button>
+				</div>
+			</c:if>
 		</form>
 	</div>
-	<div class="product">
-		<c:forEach var="list" items="${list}">
-			<div class="product-search">
-				<a href="/product/prod-info/${list.modelNumber}"><img class="img" src="/static/images/prodImages/${list.imgRoute}" width="210" height="250"/></a>
-				<p>${list.engName}</p>
-				<p>${list.korName}</p>
-				<p>${list.purchaseFormat()}원</p>
+
+	<!-- 전체 공항 조회 모달 -->
+	<div class="modal fade header--modal all--airport--modal">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal--title--div">
+					<h4 class="modal--title"></h4>
+					<button class="close--button" onclick="$('.all--airport--modal').modal('hide');">
+						<span class="material-symbols-outlined">close</span>
+					</button>
+				</div>
+				<div class="modal-body d-flex">
+
+					<!-- 지역 목록 -->
+					<ul style="min-width: 210px; margin: 0 20px 0 0">
+						<c:forEach var="r" items="${regionList}">
+							<li class="region--li">${r.region}</li>
+						</c:forEach>
+					</ul>
+
+					<!-- 지역을 선택하면 취항지 불러오기 -->
+					<div style="width: 100%;">
+						<h5 style="margin: 0">취항지</h5>
+						<hr style="margin: 10px 0 20px;">
+						<ul class="airport--ul">
+						</ul>
+					</div>
+
+				</div>
 			</div>
-		</c:forEach>
+		</div>
 	</div>
-```
-</details>
-<details>
-<summary> 👉🏻 productController.java </summary>
-  
-```java
-// 검색 페이지
-	@GetMapping("/search")
-	public String search() {
 
-		return "/product/search";
-	}
+	<!-- 나이 계산기 모달 -->
+	<div class="modal fade header--modal age--calculater--modal">
+		<div class="modal-dialog" style="max-width: 350px;">
+			<div class="modal-content">
+				<div class="modal--title--div">
+					<h4 class="modal--title">나이 계산기</h4>
+					<button class="close--button" onclick="$('.age--calculater--modal').modal('hide');">
+						<span class="material-symbols-outlined">close</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="d-flex align-items-center justify-content-center" style="margin: 10px;">
+						<div style="margin-right: 20px;">
+							<div class="d-flex" style="margin-bottom: 10px;">
+								<label for="birthDate" style="width: 80px; margin: 0">생년월일</label> <input type="text" id="birthDate" placeholder="yyyy-mm-dd">
+							</div>
+							<div class="d-flex">
+								<label for="thisDate" style="width: 80px; margin: 0">탑승일</label> <input type="text" id="thisDate" placeholder="yyyy-mm-dd">
+							</div>
+						</div>
+						<button class="search--btn" id="calculateBtn">
+							<ul class="d-flex justify-content-center" style="margin: 0;">
+								<li style="height: 24px; margin-right: 2px;">조회
+								<li style="height: 24px;"><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 18px; padding-top: 4px;">touch_app</span>
+							</ul>
+						</button>
+					</div>
+					<div id="calculaterResult"></div>
+				</div>
+			</div>
+		</div>
+	</div>
 
-	@GetMapping("/search-proc")
-	public String searchProduct(@RequestParam(required = false) String title,
-			@RequestParam(required = false) Integer currentPage, @RequestParam(required = false) Integer begin,
-			@RequestParam(required = false) Integer range, Model model) {
-		List<ProductResponseDto> list = productService.searchProduct(title, begin, range);
-		Double productCount = productService.readProductCount(title);
-		Double count = Math.ceil(productCount);
-		Integer page = (int) Math.ceil(count / 8);
-		Integer startPage = currentPage - 5;
-		if (startPage <= 0) {
-			startPage = 1;
-		}
-		Integer endPage = startPage + 9;
-		if (endPage >= page) {
-			endPage = page;
-		}
-		model.addAttribute("currentPage", currentPage);
-		model.addAttribute("page", page);
-		model.addAttribute("startPage", startPage);
-		model.addAttribute("endPage", endPage);
-		model.addAttribute("title", title);
-		model.addAttribute("page", page);
-		if (list.isEmpty()) {
-			model.addAttribute("list", null);
+</main>
+
+<script src="/js/ticket.js"></script>
+<script>
+	// 출발날짜 - 현재날짜
+	let curDate = new Date();
+	let birthDate = stringToDate(`${memberBirthDate}`);
+	let memberAgeType = calculateAgeType(birthDate, curDate);
+</script>
+
+<!-- 메인 페이지에서 넘어온 경우 -->
+<c:if test="${option != null}">
+	<script>
+		let ticketType = ${option.ticketType};
+	
+		// 왕복, 편도 선택
+		selectedType(ticketType);
+		$("#departure").val(`${option.departure}`);
+		$("#destination").val(`${option.destination}`);
+		$("#ageType1").val(${option.adultCount});
+		$("#ageType2").val(${option.childCount});
+		$("#ageType3").val(${option.infantCount});
+		$("#flightDate").addClass("flight--date--inserted");
+		
+		var date1 = `${option.flightDate1}`;
+		var date2 = `${option.flightDate2}`;
+		var date0 = `${option.flightDate0}`;
+		
+		// 왕복이면
+		if (ticketType == 1) {
+			$("#flightDate1").val(date1);
+			$("#flightDate2").val(date2);
+			$("#flightDate").val(date1 + " ~ " + date2);
+			
+		// 편도면
 		} else {
-			model.addAttribute("list", list);
+			$("#flightDate0").val(date0);
+			$("#flightDate").val(date0);
+			
 		}
-		return "/product/searchProc";
-	}
+		$("#selectScheduleBtn").click();
+		
+	</script>
+</c:if>
+
+<input type="hidden" name="menuName" id="menuName" value="항공권 예약">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
 ```
 </details>
+
 <details>
-<summary> 👉🏻 productService.java </summary>
+<summary> 👉🏻 ticket.js </summary>
   
 ```java
-	// 제품 검색 기능
-	@Transactional
-	public List<ProductResponseDto> searchProduct(String title, Integer begin, Integer range) {
-		title = "%" + title + "%";
-		List<ProductResponseDto> list = productRepository.findProduct(title, begin, range);
-		return list;
+	let noneResult = $("<li>검색 결과가 존재하지 않습니다.</li>");
+let noneResultP = $(`<p class="none--result">해당하는 운항 스케줄이 존재하지 않습니다.</p>`);
+	
+// 키가 입력될 때마다 자동완성 불러오기
+$("#departure").on("keyup focus change", function() {	
+	// 만약 창이 숨겨진 상태라면
+	if ($("#departureAirport").is(":hidden")) {
+		$("#departureAirport").show();
+		$(".datepicker--div--type1, .datepicker--div--type2").hide();
 	}
+
+	// 공백 입력 금지	
+	let searchName = $("#departure").val().replaceAll(" ", "");
+	$("#departure").val(searchName);
+
+	// 공백일 때는 자동 완성 미작동
+	if (searchName == "") {
+		$("#departureList").empty();
+		return;
+		// 주소에 \가 들어가면 오류나서 막음
+	} else if (searchName.indexOf("\\") != -1) {
+		$("#departureList").html(noneResult);
+		return;
+	}
+
+	$.ajax({
+		type: "GET",
+		url: `/airport/search?name=${searchName}`,
+
+	}).done((res) => {
+		$("#departureList").empty();
+
+		if (res.length == 0) {
+			$("#departureList").append(noneResult);
+		} else {
+			for (let i = 0; i < res.length; i++) {
+				var el = $(`<li onclick="insertAutoComplete(${i}, 'departure');" class="departure--li">${res[i].name}</li>`);
+				$("#departureList").append(el);
+			}
+		}
+	}).fail((error) => {
+		console.log(error);
+	});
+});
+
+// 키가 입력될 때마다 자동완성 불러오기
+$("#destination").on("keyup focus", function() {
+	// 만약 창이 숨겨진 상태라면
+	if ($("#destinationAirport").is(":hidden")) {
+		$("#destinationAirport").show();
+		$(".datepicker--div--type1, .datepicker--div--type2").hide();
+	}
+
+	// 공백 입력 금지	
+	let searchName = $("#destination").val().replaceAll(" ", "");
+	$("#destination").val(searchName);
+
+	// 공백일 때는 자동 완성 미작동
+	if (searchName == "") {
+		$("#destinationList").empty();
+		return;
+		// 주소에 \가 들어가면 오류나서 막음
+	} else if (searchName.indexOf("\\") != -1) {
+		$("#destinationList").html(noneResult);
+		return;
+	}
+
+	$.ajax({
+		type: "GET",
+		url: `/airport/search?name=${searchName}`,
+
+	}).done((res) => {
+		$("#destinationList").empty();
+
+		if (res.length == 0) {
+			$("#destinationList").append(noneResult);
+		} else {
+			for (var i = 0; i < res.length; i++) {
+				var el = $(`<li onclick="insertAutoComplete(${i}, 'destination');" class="destination--li">${res[i].name}</li>`);
+				$("#destinationList").append(el);
+			}
+		}
+	}).fail((error) => {
+		console.log(error);
+	});
+});
+
+// 지역 선택하면 해당하는 취항지 출력
+$(".region--li").on("click", function() {
+	$(this).addClass("region--li--selected");
+	$(this).siblings().removeClass("region--li--selected");
+
+	let region = $(this).text();
+	$.ajax({
+		type: "GET",
+		url: `/airport/list?region=${region}`,
+
+	}).done((res) => {
+		$(".airport--ul").empty();
+
+		if ($(".all--airport--modal").is(".depa")) {
+			for (var i = 0; i < res.length; i++) {
+				var el = $(`<li onclick="insertAirport(${i}, 'departure');" class="departure--airport--li">${res[i].name}</li>`);
+				$(".airport--ul").append(el);
+			}
+		} else if ($(".all--airport--modal").is(".dest")) {
+			for (var i = 0; i < res.length; i++) {
+				var el = $(`<li onclick="insertAirport(${i}, 'destination');" class="destination--airport--li">${res[i].name}</li>`);
+				$(".airport--ul").append(el);
+			}
+		}
+
+	}).fail((error) => {
+		console.log(error);
+	});
+});
+
+// input에 포커스를 두면 해당하는 팝업 보이게
+$("#departure").on("focus", function() {
+	$("#departureAirport").show();
+	$(".datepicker--div--type1, .datepicker--div--type2").hide();
+});
+
+$("#destination").on("focus", function() {
+	$("#destinationAirport").show();
+	$(".datepicker--div--type1, .datepicker--div--type2").hide();
+});
+
+$("#passenger").on("click", function() {
+	$("#ageTypeDiv").css("display", "flex");
+	$(".datepicker--div--type1, .datepicker--div--type2").hide();
+});
+
+// 탑승일 선택 -> 왕복/편도에 따라
+$("#flightDate").on("focus", function() {
+	let ticketType = $(".selected--type").text();
+
+	if (ticketType.match('왕복')) {
+		$(".datepicker--div--type1").show();
+	} else if (ticketType.match('편도')) {
+		$(".datepicker--div--type2").show();
+	}
+});
+
+// 전체 공항 조회 버튼
+$(".all--airport").on("click", function() {
+	$(".airport--ul").empty();
+	$(".region--li").removeClass("region--li--selected");
+
+	$(".all--airport--modal").modal();
+	if ($(this).is(".destination--button")) {
+		$(".all--airport--modal").addClass("dest");
+		$(".all--airport--modal").removeClass("depa");
+		$(".all--airport--modal .modal--title").text("도착지 선택");
+		$("#destinationAirport").hide();
+	} else if ($(this).is(".departure--button")) {
+		$(".all--airport--modal").addClass("depa");
+		$(".all--airport--modal").removeClass("dest");
+		$(".all--airport--modal .modal--title").text("출발지 선택");
+		$("#departureAirport").hide();
+	}
+});
+
+$(".flight--date2").on("change", function() {
+
+	// 가는 날을 선택하지 않았다면 오는 날 선택 불가능
+	if ($(".flight--date1").val() == "") {
+		alert("가는 날을 먼저 선택해주세요.");
+		$(".flight--date1").focus();
+		$(".flight--date2").val("");
+		insertDatepicker(1);
+		return;
+		
+	} else {
+
+		// 가는 날 이전 날짜를 선택했다면
+		if ($(".flight--date1").val() > $(".flight--date2").val()) {
+			alert("가는 날 이후 날짜를 선택해주세요.");
+			$(".flight--date2").focus();
+			$(".flight--date2").val("");
+			insertDatepicker(1);
+			return;
+		}
+		insertDatepicker(1);
+		$(".datepicker--div--type1").hide();
+		$("#flightDate").addClass("flight--date--inserted");
+	}
+});
+
+$(".flight--date1").on("change", function() {
+
+	// 오는 날 이후 날짜를 선택했다면
+	if ($(".flight--date2").val() != "" && $(".flight--date1").val() > $(".flight--date2").val()) {
+		$(".flight--date2").val("");
+		insertDatepicker(1);
+		return;
+	}
+	insertDatepicker(1);
+	$("#flightDate").addClass("flight--date--inserted");
+});
+
+// 편도
+$(".flight--date").on("change", function() {
+
+	insertDatepicker(2);
+	$(".datepicker--div--type2").hide();
+	$("#flightDate").addClass("flight--date--inserted");
+});
+
+// 나이 계산기 버튼
+$(".age--calculater").on("click", function() {
+	$("#calculaterResult").text("생년월일과 탑승일을 입력해주세요.");
+	$('.age--calculater--modal').modal();
+	$(".datepicker--div--type1, .datepicker--div--type2").hide();
+})
+
+// 나이 계산기 thisDate birthDate
+$("#calculateBtn").on("click", function() {
+	// 날짜가 입력되지 않았다면
+	if ($("#birthDate").val() == "" || $("#thisDate").val() == "") {
+		$("#calculaterResult").text("날짜가 입력되지 않았습니다.");
+		return;
+	}
+
+	// 날짜 형식으로 변환
+	let birthDate = stringToDate($("#birthDate").val());
+	let thisDate = stringToDate($("#thisDate").val());
+
+	if (birthDate == "error" || thisDate == "error") {
+		$("#calculaterResult").text("유효하지 않은 날짜입니다.");
+		return;
+
+		// 유효한 날짜 형식이라면 나이 계산
+	} else {
+		let result = calculateAgeType(birthDate, thisDate);
+
+		let thisDateStr = $("#thisDate").val();
+		$("#calculaterResult").html(`탑승일 <span>(${thisDateStr})</span> 기준으로 <span>${result}</span>입니다.`);
+
+	}
+});
+
+$("#selectSeatBtn").on("click", function() {
+	
+	// 성인이 아니면 예매 불가능
+	if (memberAgeType != '성인') {
+		alert("만 12세 이상의 성인만 항공권 예매가 가능합니다.");
+		location.href="/";
+		return false;
+	}
+	
+	let list = $(`.schedule--list--div input[type="radio"]`);
+	// 왕복 편도 여부 확인 (2 : 왕복, 1 : 편도)
+	let type = 0;
+	for (let j = 0; j < 2; j++) {
+		if ($(".schedule--list--div").eq(j).is(":visible")) {
+			type++;
+		}
+	}
+	
+	// 라디오버튼 체크 개수 확인
+	let checkCount = 0;
+	for (let i = 0; i < list.length; i++) {
+		if (list.eq(i).is(":checked")) {
+			checkCount++;
+		}	
+	}		
+
+	// 선택되지 않은 일정이 있다면 submit하지 않음
+	if (type != checkCount) {
+		alert("선택되지 않은 일정이 존재합니다.");
+		return false;
+	}
+	
+	// 왕복일 때, 첫 번째 여정과 두 번째 여정의 운항시간이 겹치지 않는지 확인
+	if (type == 2) {
+		
+		let sch1Id = $("input[name=\"schedule1\"]:checked").val().split("_")[1];
+		console.log(sch1Id);
+		let sch2Id = $("input[name=\"schedule2\"]:checked").val().split("_")[1];
+		console.log(sch2Id);
+		
+		let data = {
+			scheduleId1: sch1Id,
+			scheduleId2: sch2Id
+		};
+		
+		let result = true;
+		
+		$.ajax({
+			type: 'POST',
+			url: '/ticket/checkDate',
+			contentType: "application/json; charset=UTF-8",
+			data: JSON.stringify(data),
+			dataType: 'json',
+			async: false   // 이거 해주니까 ajax 기다렸다가 아래에 return result 실행
+		})
+		.done((res) => {
+			// 일정 선택에 문제가 있다면
+			if (res.code == -1) {
+				alert(res.message);
+				result = false;
+			}
+		})
+		.fail((error) => {
+			console.log(error);
+		});
+		
+		return result;			
+	}
+	
+});
+
+// 인원 수 감소 버튼
+$(".minus--button").on("click", function() {
+	var currentNumber = $(this).next().val();
+	$(".datepicker--div--type1, .datepicker--div--type2").hide();
+
+	if (currentNumber > 0) {
+
+		// 성인 수 감소 버튼일 때
+		if ($(this).next().is("#ageType1")) {
+			// 성인 수가 1이라면 감소 불가능
+			if ($("#ageType1").val() == 1) {
+				alert("최소 1명의 성인이 필요합니다.");
+				return;
+				// 성인 수가 유아 수와 같다면 감소 불가능
+			} else if ($("#ageType3").val() == $("#ageType1").val()) {
+				alert('유아의 수는 동반 성인의 수보다 많을 수 없습니다.');
+				return;
+			}
+		}
+		$(this).next().val(currentNumber - 1);
+	}
+});
+
+// 인원 수 증가 버튼
+$(".plus--button").on("click", function() {
+	var currentNumber = $(this).prev().val();
+	$(".datepicker--div--type1, .datepicker--div--type2").hide();
+	// 유아 수 증가 버튼일 때 유아 수가 성인 수와 같다면 증가 불가능
+	if ($(this).prev().is("#ageType3") && $("#ageType3").val() == $("#ageType1").val()) {
+		alert('유아의 수는 동반 성인의 수보다 많을 수 없습니다.');
+		return;
+	}
+	$(this).prev().val(parseInt(currentNumber) + 1);
+});
+
+// 스케줄 조회
+$("#selectScheduleBtn").on("click", function() {
+	$(".error--prevent").remove();
+	$(".none--result").remove();
+	// 1 : 왕복, 2 : 편도
+	let ticketType = $(".selected--type").index() + 1;
+	// 취항지 1
+	let airport1 = $("#departure").val();
+	if (airport1 == "") {
+		alert("출발지가 선택되지 않았습니다.");
+		return;
+	}
+
+	// 취항지 2
+	let airport2 = $("#destination").val();
+	if (airport2 == "") {
+		alert("도착지가 선택되지 않았습니다.");
+		return;
+	}
+
+	// 성인
+	let ageType1 = parseInt($("#ageType1").val());
+	if (ageType1 == 0) {
+		alert("최소 1명의 성인이 필요합니다.");
+		return;
+	}
+	// 소아
+	let ageType2 = parseInt($("#ageType2").val());
+	let passengerCount = ageType1 + ageType2;
+
+	// 유아
+	let ageType3 = parseInt($("#ageType3").val());
+	if (ageType3 > ageType1) {
+		alert('유아의 수는 동반 성인의 수보다 많을 수 없습니다.');
+		return;
+	}
+
+	// 왕복
+	if (ticketType == 1) {
+		// 왕복 - 탑승일 1 (가는 날)
+		let flightDate1 = $("#flightDate1").val();
+		// 왕복 - 탑승일 2 (오는 날)
+		let flightDate2 = $("#flightDate2").val();
+
+		// 선택하지 않은 날짜가 있다면
+		if (flightDate1 == "" || flightDate2 == "") {
+			alert("선택되지 않은 날짜가 존재합니다.");
+			return;
+		}
+
+		let data = {
+			airport1: airport1,
+			airport2: airport2,
+			flightDate1: stringToDate(flightDate1),
+			flightDate2: stringToDate(flightDate2)
+		};
+
+		$.ajax({
+			type: "POST",
+			url: `/ticket/flightSchedule/1`,
+			contentType: "application/json; charset=UTF-8",
+			data: JSON.stringify(data),
+			dataType: 'json'
+
+		}).done((res) => {
+			
+			$("#scheduleList1 h6 span").eq(1).text("첫 번째 여정");
+			$("#scheduleList2 h6 span").eq(1).text("두 번째 여정");
+			$("#scheduleList1 h3 span").eq(0).text(airport1);
+			$("#scheduleList1 h3 span").eq(2).text(airport2);
+			$("#scheduleList2 h3 span").eq(0).text(airport2);
+			$("#scheduleList2 h3 span").eq(2).text(airport1);
+			
+			if (res.length == 0) {
+				$("main .size--limit--div").append(noneResultP);
+				$("#scheduleList1, #scheduleList2").hide();
+				$("#selectSeatBtnDiv").hide();
+				return;
+			}
+			
+			$("#scheduleList1, #scheduleList2").css("display", "flex");
+			$("#selectSeatBtnDiv").show();
+			$("#scheduleList1 tbody, #scheduleList2 tbody").empty();
+
+			for (let i = 0; i < res.length; i++) {
+				let tr = $("<tr>");
+				let td1 = $("<td class=\"td--flight--time\">");
+				let td1Ul = $("<ul class=\"ul--flight--time\">");
+				let td1Li2 = $("<li>");
+				let td1Div = $("<div class=\"d-flex flex-column align-item-center\">");
+				let td1DivDiv = $("<div>");
+				let td1DivDivUl = $("<ul>");
+				td1DivDivUl.append(`<li><span class="material-symbols-outlined">schedule</span>`);
+				let td2 = $("<td class=\"td--airplane--name\">");
+				let td3 = $("<td class=\"td--economy td--seat\">");
+				let td4 = $("<td class=\"td--business td--seat\">");
+				let td5 = $("<td class=\"td--first td--seat\">");
+				
+				// 첫 번째 여정
+				if (res[i].departureAirport == airport1) {
+					td1Ul.append(`<li>${res[i].strDepartureDate}</li>`);
+					td1DivDivUl.append(`<li>${res[i].flightTime}</li>`);
+					td1DivDiv.append(td1DivDivUl);
+					td1Div.append(td1DivDiv);
+					td1Div.append(`<img src="/images/ticket/arrow.png">`);
+					td1Li2.append(td1Div);
+					td1Ul.append(td1Li2);
+					td1Ul.append(`<li>${res[i].strArrivalDate}</li>`);
+					td1.append(td1Ul);
+					td2.text(res[i].airplaneName);
+					
+					// 좌석이 존재하지 않는다면 '미운영'으로 표시
+					if (res[i].ecTotalCount == 0) {
+						td3.text("미운영");
+						td3.addClass("td--none--seat");
+					} else {
+						// 잔여 좌석 수가 없다면 '매진'으로 표시
+						if (res[i].ecCurCount == 0) {
+							td3.text("매진");
+							td3.addClass("td--none--seat");
+						} else {
+							td3.append(seatNode1(1, "이코노미", i, res, ageType1, ageType2, ageType3));
+							td3.append(seatNode2(1, "이코노미", i, new Intl.NumberFormat('en-US').format(res[i].ecPrice), res[i].ecCurCount));
+						}
+					}
+					
+					// 좌석이 존재하지 않는다면 '미운영'으로 표시
+					if (res[i].buTotalCount == 0) {
+						td4.text("미운영");
+						td4.addClass("td--none--seat");
+						
+					} else {
+						// 잔여 좌석 수가 없다면 '매진'으로 표시
+						if (res[i].buCurCount == 0) {
+							td4.text("매진");
+							td4.addClass("td--none--seat");
+						} else {
+							td4.append(seatNode1(1, "비즈니스", i, res, ageType1, ageType2, ageType3));
+							td4.append(seatNode2(1, "비즈니스", i, new Intl.NumberFormat('en-US').format(res[i].buPrice), res[i].buCurCount));
+						}
+					}
+					
+					// 좌석이 존재하지 않는다면 '미운영'으로 표시
+					if (res[i].fiTotalCount == 0) {
+						td5.text("미운영");
+						td5.addClass("td--none--seat");
+					} else {
+						// 잔여 좌석 수가 없다면 '매진'으로 표시
+						if (res[i].fiCurCount == 0) {
+							td5.text("매진");
+							td5.addClass("td--none--seat");
+						} else {
+							td5.append(seatNode1(1, "퍼스트", i, res, ageType1, ageType2, ageType3));
+							td5.append(seatNode2(1, "퍼스트", i, new Intl.NumberFormat('en-US').format(res[i].fiPrice), res[i].fiCurCount));
+						}
+					}
+					tr.append(td1).append(td2).append(td3).append(td4).append(td5);
+					$("#scheduleList1 tbody").append(tr);
+
+					for (let i = 0; i < res.length; i++) {
+						// 좌석 수 확인해서 5석 이하라면 빨간색으로 표시
+						if (res[i].ecCurCount <= 5) {
+							$(`#scheduleList1Ec${i}`).next().next().children().eq(3).css("color", "#ce2424");
+						}
+						if (res[i].buCurCount <= 5) {
+							$(`#scheduleList1Bu${i}`).next().next().children().eq(3).css("color", "#ce2424");
+						}
+						if (res[i].fiCurCount <= 5) {
+							$(`#scheduleList1Fi${i}`).next().next().children().eq(3).css("color", "#ce2424");
+						}
+						// 신청 인원 수보다 좌석 수가 적다면 라디오 버튼을 비활성화함 (유아는 좌석을 차지하지 않음)
+						if (res[i].ecCurCount < passengerCount) {
+							$(`#scheduleList1Ec${i}`).prop("disabled", true);
+							$(`#scheduleList1Ec${i}`).parent().children().addClass("td--disabled--seat");
+						}
+						if (res[i].buCurCount < passengerCount) {
+							$(`#scheduleList1Bu${i}`).prop("disabled", true);
+							$(`#scheduleList1Bu${i}`).parent().children().addClass("td--disabled--seat");
+						}
+						if (res[i].fiCurCount < passengerCount) {
+							$(`#scheduleList1Fi${i}`).prop("disabled", true);
+							$(`#scheduleList1Fi${i}`).parent().children().addClass("td--disabled--seat");
+						}
+					}
+
+					// 두 번째 여정
+				} else {
+					td1Ul.append(`<li>${res[i].strDepartureDate}</li>`);
+					td1DivDivUl.append(`<li>${res[i].flightTime}</li>`);
+					td1DivDiv.append(td1DivDivUl);
+					td1Div.append(td1DivDiv);
+					td1Div.append(`<img src="/images/ticket/arrow.png">`);
+					td1Li2.append(td1Div);
+					td1Ul.append(td1Li2);
+					td1Ul.append(`<li>${res[i].strArrivalDate}</li>`);
+					td1.append(td1Ul);
+					td2.text(res[i].airplaneName);
+
+					// 좌석이 존재하지 않는다면 '미운영'으로 표시
+					if (res[i].ecTotalCount == 0) {
+						td3.text("미운영");
+						td3.addClass("td--none--seat");
+					} else {
+						// 잔여 좌석 수가 없다면 '매진'으로 표시
+						if (res[i].ecCurCount == 0) {
+							td3.text("매진");
+							td3.addClass("td--none--seat");
+						} else {
+							td3.append(seatNode1(2, "이코노미", i, res, ageType1, ageType2, ageType3));
+							td3.append(seatNode2(2, "이코노미", i, new Intl.NumberFormat('en-US').format(res[i].ecPrice), res[i].ecCurCount));
+						}
+					}
+					// 좌석이 존재하지 않는다면 '미운영'으로 표시
+					if (res[i].buTotalCount == 0) {
+						td4.text("미운영");
+						td4.addClass("td--none--seat");
+					} else {
+						// 잔여 좌석 수가 없다면 '매진'으로 표시
+						if (res[i].buCurCount == 0) {
+							td4.text("매진");
+							td4.addClass("td--none--seat");
+						} else {
+							td4.append(seatNode1(2, "비즈니스", i, res, ageType1, ageType2, ageType3));
+							td4.append(seatNode2(2, "비즈니스", i, new Intl.NumberFormat('en-US').format(res[i].buPrice), res[i].buCurCount));
+						}
+					}
+					// 좌석이 존재하지 않는다면 '미운영'으로 표시
+					if (res[i].fiTotalCount == 0) {
+						td5.text("미운영");
+						td5.addClass("td--none--seat");
+					} else {
+						// 잔여 좌석 수가 없다면 '매진'으로 표시
+						if (res[i].fiCurCount == 0) {
+							td5.text("매진");
+							td5.addClass("td--none--seat");
+						} else {
+							td5.append(seatNode1(2, "퍼스트", i, res, ageType1, ageType2, ageType3));
+							td5.append(seatNode2(2, "퍼스트", i, new Intl.NumberFormat('en-US').format(res[i].fiPrice), res[i].fiCurCount));
+						}
+					}
+					tr.append(td1).append(td2).append(td3).append(td4).append(td5);
+					$("#scheduleList2 tbody").append(tr);
+
+					for (let i = 0; i < res.length; i++) {
+						// 좌석 수 확인해서 5석 이하라면 빨간색으로 표시
+						if (res[i].ecCurCount <= 5) {
+							$(`#scheduleList2Ec${i}`).next().next().children().eq(3).css("color", "#ce2424");
+						}
+						if (res[i].buCurCount <= 5) {
+							$(`#scheduleList2Bu${i}`).next().next().children().eq(3).css("color", "#ce2424");
+						}
+						if (res[i].fiCurCount <= 5) {
+							$(`#scheduleList2Fi${i}`).next().next().children().eq(3).css("color", "#ce2424");
+						}
+						// 신청 인원 수보다 좌석 수가 적다면 라디오 버튼을 비활성화함 (유아는 좌석을 차지하지 않음)
+						if (res[i].ecCurCount < passengerCount) {
+							$(`#scheduleList2Ec${i}`).prop("disabled", true);
+							$(`#scheduleList2Ec${i}`).parent().children().addClass("td--disabled--seat");
+						}
+						if (res[i].buCurCount < passengerCount) {
+							$(`#scheduleList2Bu${i}`).prop("disabled", true);
+							$(`#scheduleList2Bu${i}`).parent().children().addClass("td--disabled--seat");
+						}
+						if (res[i].fiCurCount < passengerCount) {
+							$(`#scheduleList2Fi${i}`).prop("disabled", true);
+							$(`#scheduleList2Fi${i}`).parent().children().addClass("td--disabled--seat");
+						}
+					}
+				}
+			}
+			// 선택된 셀의 배경 색 변경
+			$(".schedule--list--div input[type='radio']").on("change", function() {
+				let divId = "scheduleList" + $(this).val().charAt(0);
+				$(`#${divId} .td--seat`).css("background-color", "white");
+				$(this).parent().css("background-color", "#F8FCFD");
+			});
+			
+			if (manager == 0) {
+				window.scrollTo(0, 880);				
+			}
+
+		}).fail((error) => {
+			console.log(error);
+		});
+
+		// 편도
+	} else {
+		// 탑승일
+		let flightDate = $("#flightDate0").val();
+		// 선택하지 않은 날짜가 있다면
+		if (flightDate == "") {
+			alert("선택되지 않은 날짜가 존재합니다.");
+			return;
+		}
+
+		let data = {
+			airport1: airport1,
+			airport2: airport2,
+			flightDate1: stringToDate(flightDate)
+		};
+
+		$.ajax({
+			type: "POST",
+			url: `/ticket/flightSchedule/2`,
+			contentType: "application/json; charset=UTF-8",
+			data: JSON.stringify(data),
+			dataType: 'json'
+
+		}).done((res) => {
+			
+			$("#scheduleList1 h6 span").eq(1).text("편도");
+			$("#scheduleList1 h3 span").eq(0).text(airport1);
+			$("#scheduleList1 h3 span").eq(2).text(airport2);
+			
+			if (res.length == 0) {
+				$("main .size--limit--div").append(noneResultP);
+				$("#scheduleList1, #scheduleList2").hide();
+				$("#selectSeatBtnDiv").hide();
+				return;
+			}
+			
+			$("#scheduleList1").css("display", "flex");
+			$("#scheduleList2").hide();
+			$("#selectSeatBtnDiv").show();
+			$("#scheduleList1 tbody").empty();
+			$("#scheduleList2 tbody").empty();
+
+			for (let i = 0; i < res.length; i++) {
+				let tr = $("<tr>");
+				let td1 = $("<td class=\"td--flight--time\">");
+				let td1Ul = $("<ul class=\"ul--flight--time\">");
+				let td1Li2 = $("<li>");
+				let td1Div = $("<div class=\"d-flex flex-column align-item-center\">");
+				let td1DivDiv = $("<div>");
+				let td1DivDivUl = $("<ul>");
+				td1DivDivUl.append(`<li><span class="material-symbols-outlined">schedule</span>`);
+				let td2 = $("<td class=\"td--airplane--name\">");
+				let td3 = $("<td class=\"td--economy td--seat\">");
+				let td4 = $("<td class=\"td--business td--seat\">");
+				let td5 = $("<td class=\"td--first td--seat\">");
+
+				td1Ul.append(`<li>${res[i].strDepartureDate}</li>`);
+				td1DivDivUl.append(`<li>${res[i].flightTime}</li>`);
+				td1DivDiv.append(td1DivDivUl);
+				td1Div.append(td1DivDiv);
+				td1Div.append(`<img src="/images/ticket/arrow.png">`);
+				td1Li2.append(td1Div);
+				td1Ul.append(td1Li2);
+				td1Ul.append(`<li>${res[i].strArrivalDate}</li>`);
+				td1.append(td1Ul);
+				td2.text(res[i].airplaneName);
+				
+				// 좌석이 존재하지 않는다면 '미운영'으로 표시
+				if (res[i].ecTotalCount == 0) {
+					td3.text("미운영");
+					td3.addClass("td--none--seat");
+				} else {
+					// 잔여 좌석 수가 없다면 '매진'으로 표시
+					if (res[i].ecCurCount == 0) {
+						td3.text("매진");
+						td3.addClass("td--none--seat");
+					} else {
+						td3.append(seatNode1(1, "이코노미", i, res, ageType1, ageType2, ageType3));
+						td3.append(seatNode2(1, "이코노미", i, new Intl.NumberFormat('en-US').format(res[i].ecPrice), res[i].ecCurCount));
+					}
+				}
+				// 좌석이 존재하지 않는다면 '미운영'으로 표시
+				if (res[i].buTotalCount == 0) {
+					td4.text("미운영");
+					td4.addClass("td--none--seat");
+				} else {
+					// 잔여 좌석 수가 없다면 '매진'으로 표시
+					if (res[i].buCurCount == 0) {
+						td4.text("매진");
+						td4.addClass("td--none--seat");
+					} else {
+						td4.append(seatNode1(1, "비즈니스", i, res, ageType1, ageType2, ageType3));
+						td4.append(seatNode2(1, "비즈니스", i, new Intl.NumberFormat('en-US').format(res[i].buPrice), res[i].buCurCount));
+					}
+				}
+				// 좌석이 존재하지 않는다면 '미운영'으로 표시
+				if (res[i].fiTotalCount == 0) {
+					td5.text("미운영");
+					td5.addClass("td--none--seat");
+				} else {
+					// 잔여 좌석 수가 없다면 '매진'으로 표시
+					if (res[i].fiCurCount == 0) {
+						td5.text("매진");
+						td5.addClass("td--none--seat");
+					} else {
+						td5.append(seatNode1(1, "퍼스트", i, res, ageType1, ageType2, ageType3));
+						td5.append(seatNode2(1, "퍼스트", i, new Intl.NumberFormat('en-US').format(res[i].fiPrice), res[i].fiCurCount));
+					}
+				}
+				tr.append(td1).append(td2).append(td3).append(td4).append(td5);
+				$("#scheduleList1 tbody").append(tr);
+
+				for (let i = 0; i < res.length; i++) {
+					// 좌석 수 확인해서 5석 이하라면 빨간색으로 표시
+					if (res[i].ecCurCount <= 5) {
+						$(`#scheduleList1Ec${i}`).next().next().children().eq(3).css("color", "#ce2424");
+					}
+					if (res[i].buCurCount <= 5) {
+						$(`#scheduleList1Bu${i}`).next().next().children().eq(3).css("color", "#ce2424");
+					}
+					if (res[i].fiCurCount <= 5) {
+						$(`#scheduleList1Fi${i}`).next().next().children().eq(3).css("color", "#ce2424");
+					}
+					// 신청 인원 수보다 좌석 수가 적다면 라디오 버튼을 비활성화함 (유아는 좌석을 차지하지 않음)
+					if (res[i].ecCurCount < passengerCount) {
+						$(`#scheduleList1Ec${i}`).prop("disabled", true);
+						$(`#scheduleList1Ec${i}`).parent().children().addClass("td--disabled--seat");
+					}
+					if (res[i].buCurCount < passengerCount) {
+						$(`#scheduleList1Bu${i}`).prop("disabled", true);
+						$(`#scheduleList1Bu${i}`).parent().children().addClass("td--disabled--seat");
+					}
+					if (res[i].fiCurCount < passengerCount) {
+						$(`#scheduleList1Fi${i}`).prop("disabled", true);
+						$(`#scheduleList1Fi${i}`).parent().children().addClass("td--disabled--seat");
+					}
+				}
+			}
+			// 선택된 셀의 배경 색 변경
+			$(".schedule--list--div input[type='radio']").on("change", function() {
+				let divId = "scheduleList" + $(this).val().charAt(0);
+				$(`#${divId} .td--seat`).css("background-color", "white");
+				$(this).parent().css("background-color", "#F8FCFD");
+			});
+			// 에러 방지용
+			$("#scheduleList1").append(`<input type="hidden" name="schedule2" value="0" class="error--prevent">`);
+			
+			if (manager == 0) {
+				window.scrollTo(0, 880);				
+			}
+	
+		}).fail((error) => {
+			console.log(error);
+		});
+	}
+});
+	
+
+// 다른 곳을 클릭하면 팝업 닫기
+$(document).on("click", function(e) {
+
+	if ($("#departureDiv").has(e.target).length === 0) {
+		$("#departureAirport").hide();
+	}
+
+	if ($("#destinationDiv").has(e.target).length === 0) {
+		$("#destinationAirport").hide();
+	}
+
+	if ($(".age--calculater--modal").has(e.target).length === 0) {
+		$(".age--calculater--modal input").val("");
+	}
+
+});
+
+function selectedType(i) {
+	// 이미 선택되어 있다면
+	if ($(`#ticketType${i}`).hasClass("selected--type")) {
+		return;
+		// 선택되어 있지 않다면
+	} else if ($(`#ticket--type${i}`).hasClass("selected--type") == false) {
+		$(`#ticketType${i}`).addClass("selected--type");
+		$(`#ticketType${i}`).siblings().removeClass("selected--type");
+		// 첫 탑승일은 넘김
+
+		// 왕복이라면
+		if (i == 1) {
+			let dateVal = $(".flight--date").val();
+			$(".flight--date1").val(dateVal);
+			$(".flight--date").val("");
+			$("#flightDate").attr("placeholder", "가는 날 ~ 오는 날");
+			if (dateVal == "") {
+				$("#flightDate").val("");			
+			} else {
+				$("#flightDate").val(dateVal + " ~ ");			
+			}
+		} else {
+			let dateVal = $(".flight--date1").val();
+			$(".flight--date").val(dateVal);
+			$(".flight--date1").val("");
+			$("#flightDate").val(dateVal);
+			$("#flightDate").attr("placeholder", "가는 날");
+		}
+		$(".flight--date2").val("");
+		$(".datepicker--div--type1, .datepicker--div--type2").hide();
+	}
+}
+
+// 출발지 도착지 스왑
+function airportSwap() {
+	let departureName = $("#departure").val();
+	let destinationName = $("#destination").val();
+	$("#destination").val(departureName);
+	$("#departure").val(destinationName);
+}
+
+// 자동 완성 항목 클릭하면 input에 value 들어감
+function insertAutoComplete(i, target) {
+	let liValue = $(`.${target}--li`).eq(i).text();
+
+	// 반대 취항지에 존재하는 값이면 들어가지 못하게 함
+	if (target == "departure") {
+		if ($("#destination").val() == liValue) {
+			alert("도착지와 동일한 취항지입니다.");
+			return;
+		}
+	} else {
+		if ($("#departure").val() == liValue) {
+			alert("출발지와 동일한 취항지입니다.");
+			return;
+		}
+	}
+
+	$(`#${target}`).val(liValue);
+	$(`#${target}Airport`).hide();
+}
+
+
+// 취항지 클릭하면 input에 value 들어감
+function insertAirport(i, target) {
+	let liValue = $(`.${target}--airport--li`).eq(i).text();
+
+	// 반대 취항지에 존재하는 값이면 들어가지 못하게 함
+	if (target == "departure") {
+		if ($("#destination").val() == liValue) {
+			alert("도착지와 동일한 취항지입니다.");
+			return;
+		}
+	} else {
+		if ($("#departure").val() == liValue) {
+			alert("출발지와 동일한 취항지입니다.");
+			return;
+		}
+	}
+
+	$(`#${target}`).val(liValue);
+	$('.all--airport--modal').modal('hide');
+}
+
+function insertDatepicker(type) {
+	// 왕복
+	if (type == 1) {
+		var dateValue1 = $(".flight--date1").val();
+		var dateValue2 = $(".flight--date2").val();
+		$("#flightDate").val(dateValue1 + " ~ " + dateValue2);
+
+		// 편도
+	} else if (type == 2) {
+		var dateValue = $(".flight--date").val();
+		$("#flightDate").val(dateValue);
+
+	}
+}
+
+function insertPassenger() {
+	let passenger = "성인" + $("input[id=\"ageType1\"]").val();
+	
+	let type2 = $("input[id=\"ageType2\"]").val();
+	let type3 = $("input[id=\"ageType3\"]").val();
+	
+	if (type2 != 0) {
+		passenger = passenger + "  소아" + type2;
+	}
+	
+	if (type3 != 0) {
+		passenger = passenger + "  유아" + type3;
+	} 
+	$("input[id=\"passenger\"]").val(passenger);
+}
+
+// 날짜 차이 계산해서 연 단위로 환산해서 성인/소아/유아 구분
+function calculateAgeType (date1, date2) {
+	let bTime = date1.getTime();
+	let tTime = date2.getTime();
+	let timeDiff = tTime - bTime;
+
+	if (timeDiff < 0) {
+		$("#calculaterResult").text("입력된 생년월일이 탑승일 이후입니다.");
+		return;
+	}
+
+	let age = Math.floor(timeDiff / (1000 * 60 * 60 * 24 * 365));
+	let result;
+
+	if (age < 2) {
+		result = "유아";
+	} else if (age < 12) {
+		result = "소아";
+	} else {
+		result = "성인";
+	}
+	return result;
+}
+
+// 하드코딩을 줄이기 위한 코드
+function seatNode1(number, grade, i, res, ageType1, ageType2, ageType3) {
+	let node;
+	if (grade == "이코노미") {
+		node = `<input type="radio" name="schedule${number}" id="scheduleList${number}Ec${i}" value="${number}_${res[i].id}_이코노미_${ageType1}_${ageType2}_${ageType3}"><br>`;
+	} else if (grade == "비즈니스") {
+		node = `<input type="radio" name="schedule${number}" id="scheduleList${number}Bu${i}" value="${number}_${res[i].id}_비즈니스_${ageType1}_${ageType2}_${ageType3}"><br>`;
+	} else {
+		node = `<input type="radio" name="schedule${number}" id="scheduleList${number}Fi${i}" value="${number}_${res[i].id}_퍼스트_${ageType1}_${ageType2}_${ageType3}"><br>`;
+	}
+	return node;
+}
+
+// 하드코딩을 줄이기 위한 코드
+function seatNode2(number, grade, i, strPrice, curCount) {
+	let node;
+	if (grade == "이코노미") {
+		node = `<label for="scheduleList${number}Ec${i}" id="scheduleList${number}EcLabel${i}"><span>KRW </span><span>${strPrice}</span><br><span>잔여 ${curCount}석</span></label>`;	
+	} else if (grade == "비즈니스") {
+		node = `<label for="scheduleList${number}Bu${i}" id="scheduleList${number}BuLabel${i}"><span>KRW </span><span>${strPrice}</span><br><span>잔여 ${curCount}석</span></label>`;	
+	} else {
+		node = `<label for="scheduleList${number}Fi${i}" id="scheduleList${number}FiLabel${i}"><span>KRW </span><span>${strPrice}</span><br><span>잔여 ${curCount}석</span></label>`;	
+	}
+	return node;
+}
+
+$.datepicker.setDefaults({
+	dateFormat: 'yy-mm-dd',
+	prevText: '이전 달',
+	nextText: '다음 달',
+	minDate: '0',
+	monthNames: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+	monthNamesShort: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+	dayNames: ['일', '월', '화', '수', '목', '금', '토'],
+	dayNamesShort: ['일', '월', '화', '수', '목', '금', '토'],
+	dayNamesMin: ['일', '월', '화', '수', '목', '금', '토'],
+	showMonthAfterYear: true,
+	yearSuffix: '년'
+});
+
+$(function() {
+	$('.datepicker').datepicker();
+});
 ```
 </details>
+
+
 <details>
-<summary> 👉🏻 product.xml </summary>
+<summary> 👉🏻 selectSeat.jsp </summary>
   
 ```java
-	<select id="findProduct" resultType="com.tenco.tencoshop.dto.ProductResponseDto">
-		select * from product_tb where kor_name LIKE #{title} OR
-		eng_name LIKE
-		#{title}
-		group by eng_name
-		limit #{begin}, #{range}
-	</select>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+
+<c:choose>
+	<c:when test="${\"관리자\".equals(principal.userRole)}">
+		<%@ include file="/WEB-INF/view/layout/headerManager.jsp"%>
+	</c:when>
+	<c:otherwise>
+		<%@ include file="/WEB-INF/view/layout/header.jsp"%>
+	</c:otherwise>
+</c:choose>
+
+<link rel="stylesheet" href="/css/seat.css">
+
+<!-- 좌석 선택 페이지 -->
+
+<main class="d-flex flex-column">
+	<h2 class="page--title">항공권 예약</h2>
+	<hr>
+	<br>
+	<div class="d-flex" style="width: 100%;">
+		<div class="airplane--div" id="sch1Airplane">
+			<div class="airplane--background airplane--${ticketList.get(0).airplaneId}">
+				<div class="seat--list">
+					<div class="top--blank--div"></div>
+					<!-- 퍼스트 좌석 -->
+					<c:if test="${sch1FiList.isEmpty() == false}">
+						<div class="f--seat">
+							<c:set var="f" value="1" />
+							<c:forEach var="first" items="${sch1FiList}">
+								<c:choose>
+									<%-- 홀수 번째라면 --%>
+									<c:when test="${f % 2 == 1}">
+										<c:if test="${f == 1}">
+											<span style="margin: 13px;"> </span>
+										</c:if>
+										<c:choose>
+											<c:when test="${ticketList.get(0).seatGrade.equals(\"퍼스트\") == false}">
+												<img alt="" src="/images/ticket/first_r_false.png" class="seat--1--${first.name}" onclick="selectSeat(1, 'f', '${first.name}');">
+											</c:when>
+											<c:when test="${first.status == true}">
+												<img alt="" src="/images/ticket/first_r_pre.png" class="seat--1--${first.name}" onclick="selectSeat(1, 'f', '${first.name}');">
+											</c:when>
+											<c:otherwise>
+												<img alt="" src="/images/ticket/first_r_not.png" class="seat--1--${first.name}" onclick="selectSeat(1, 'f', '${first.name}');">
+											</c:otherwise>
+										</c:choose>
+									</c:when>
+									<%-- 짝수 번째라면 --%>
+									<c:otherwise>
+										<c:choose>
+											<c:when test="${ticketList.get(0).seatGrade.equals(\"퍼스트\") == false}">
+												<img alt="" src="/images/ticket/first_l_false.png" class="seat--1--${first.name}" onclick="selectSeat(1, 'f', '${first.name}');">
+											</c:when>
+											<c:when test="${first.status == true}">
+												<img alt="" src="/images/ticket/first_l_pre.png" class="seat--1--${first.name}" onclick="selectSeat(1, 'f', '${first.name}');">
+											</c:when>
+											<c:otherwise>
+												<img alt="" src="/images/ticket/first_l_not.png" class="seat--1--${first.name}" onclick="selectSeat(1, 'f', '${first.name}');">
+											</c:otherwise>
+										</c:choose>
+									</c:otherwise>
+								</c:choose>
+								<%-- 좌석별 여백 --%>
+								<c:choose>
+									<c:when test="${f == 1}">
+										<span style="margin: 160px;"> </span>
+									</c:when>
+									<c:when test="${f % 2 == 1}">
+										<span style="margin: 184px;"> </span>
+									</c:when>
+									<c:otherwise>
+										<div style="height: 25px;"></div>
+									</c:otherwise>
+								</c:choose>
+								<c:set var="f" value="${f + 1}" />
+							</c:forEach>
+						</div>
+						<div class="f--blank--div"></div>
+					</c:if>
+
+					<!-- 비즈니스 좌석 -->
+					<c:if test="${sch1BuList.isEmpty() == false}">
+						<div class="b--seat">
+							<c:set var="b" value="1" />
+							<c:forEach var="business" items="${sch1BuList}">
+								<c:choose>
+									<c:when test="${ticketList.get(0).seatGrade.equals(\"비즈니스\") == false}">
+										<img alt="" src="/images/ticket/business_false.png" class="seat--1--${business.name}" onclick="selectSeat(1, 'b', '${business.name}');">
+									</c:when>
+									<c:when test="${business.status == true}">
+										<img alt="" src="/images/ticket/business_pre.png" class="seat--1--${business.name}" onclick="selectSeat(1, 'b', '${business.name}');">
+									</c:when>
+									<c:otherwise>
+										<img alt="" src="/images/ticket/business_not.png" class="seat--1--${business.name}" onclick="selectSeat(1, 'b', '${business.name}');">
+									</c:otherwise>
+								</c:choose>
+								<%-- 좌석별 여백 --%>
+								<c:choose>
+									<c:when test="${b % 6 == 0}">
+										<div style="height: 53px;"></div>
+									</c:when>
+									<c:when test="${b % 2 == 0}">
+										<span style="margin: 37px;"> </span>
+									</c:when>
+									<c:when test="${b % 2 == 1}">
+										<span style="margin: 1px;"> </span>
+									</c:when>
+								</c:choose>
+								<c:set var="b" value="${b + 1}" />
+							</c:forEach>
+						</div>
+						<div class="b--blank--div"></div>
+					</c:if>
+
+					<!-- 이코노미 좌석 -->
+					<div class="e--seat">
+						<c:set var="e" value="1" />
+						<c:forEach var="economy" items="${sch1EcList}">
+							<c:choose>
+								<c:when test="${ticketList.get(0).seatGrade.equals(\"이코노미\") == false}">
+									<img alt="" src="/images/ticket/economy_false.png" class="seat--1--${economy.name}" onclick="selectSeat(1, 'e', '${economy.name}');">
+								</c:when>
+								<c:when test="${economy.status == true}">
+									<img alt="" src="/images/ticket/economy_pre.png" class="seat--1--${economy.name}" onclick="selectSeat(1, 'e', '${economy.name}');">
+								</c:when>
+								<c:otherwise>
+									<img alt="" src="/images/ticket/economy_not.png" class="seat--1--${economy.name}" onclick="selectSeat(1, 'e', '${economy.name}');">
+								</c:otherwise>
+							</c:choose>
+
+							<c:choose>
+								<c:when test="${e % 9 == 0}">
+									<div style="height: 26px;"></div>
+								</c:when>
+								<c:when test="${e % 3 == 0}">
+									<span style="margin: 25px;"> </span>
+								</c:when>
+							</c:choose>
+							<c:set var="e" value="${e + 1}" />
+						</c:forEach>
+					</div>
+				</div>
+			</div>
+		</div>
+	
+		<c:if test="${ticketList.size() == 2}">
+		<!-- 왕복 시 2번째 여정 좌석 선택 -->
+			<div class="airplane--div" id="sch2Airplane">
+				<div class="airplane--background airplane--${ticketList.get(1).airplaneId}">
+	
+					<div class="seat--list">
+						<div class="top--blank--div"></div>
+						<!-- 퍼스트 좌석 -->
+						<c:if test="${sch2FiList.isEmpty() == false}">
+							<div class="f--seat">
+								<c:set var="f" value="1" />
+								<c:forEach var="first" items="${sch2FiList}">
+									<c:choose>
+										<%-- 홀수 번째라면 --%>
+										<c:when test="${f % 2 == 1}">
+											<c:if test="${f == 1}">
+												<span style="margin: 13px;"> </span>
+											</c:if>
+											<c:choose>
+												<c:when test="${ticketList.get(1).seatGrade.equals(\"퍼스트\") == false}">
+													<img alt="" src="/images/ticket/first_r_false.png" class="seat--2--${first.name}" onclick="selectSeat(2, 'f', '${first.name}');">
+												</c:when>
+												<c:when test="${first.status == true}">
+													<img alt="" src="/images/ticket/first_r_pre.png" class="seat--2--${first.name}" onclick="selectSeat(2, 'f', '${first.name}');">
+												</c:when>
+												<c:otherwise>
+													<img alt="" src="/images/ticket/first_r_not.png" class="seat--2--${first.name}" onclick="selectSeat(2, 'f', '${first.name}');">
+												</c:otherwise>
+											</c:choose>
+										</c:when>
+										<%-- 짝수 번째라면 --%>
+										<c:otherwise>
+											<c:choose>
+												<c:when test="${ticketList.get(1).seatGrade.equals(\"퍼스트\") == false}">
+													<img alt="" src="/images/ticket/first_l_false.png" class="seat--2--${first.name}" onclick="selectSeat(2, 'f', '${first.name}');">
+												</c:when>
+												<c:when test="${first.status == true}">
+													<img alt="" src="/images/ticket/first_l_pre.png" class="seat--2--${first.name}" onclick="selectSeat(2, 'f', '${first.name}');">
+												</c:when>
+												<c:otherwise>
+													<img alt="" src="/images/ticket/first_l_not.png" class="seat--2--${first.name}" onclick="selectSeat(2, 'f', '${first.name}');">
+												</c:otherwise>
+											</c:choose>
+										</c:otherwise>
+									</c:choose>
+									<%-- 좌석별 여백 --%>
+									<c:choose>
+										<c:when test="${f == 1}">
+											<span style="margin: 160px;"> </span>
+										</c:when>
+										<c:when test="${f % 2 == 1}">
+											<span style="margin: 184px;"> </span>
+										</c:when>
+										<c:otherwise>
+											<div style="height: 25px;"></div>
+										</c:otherwise>
+									</c:choose>
+									<c:set var="f" value="${f + 1}" />
+								</c:forEach>
+							</div>
+							<div class="f--blank--div"></div>
+						</c:if>
+	
+						<!-- 비즈니스 좌석 -->
+						<c:if test="${sch2BuList.isEmpty() == false}">
+							<div class="b--seat">
+								<c:set var="b" value="1" />
+								<c:forEach var="business" items="${sch2BuList}">
+									<c:choose>
+										<c:when test="${ticketList.get(1).seatGrade.equals(\"비즈니스\") == false}">
+											<img alt="" src="/images/ticket/business_false.png" class="seat--2--${business.name}" onclick="selectSeat(2, 'b', '${business.name}');">
+										</c:when>
+										<c:when test="${business.status == true}">
+											<img alt="" src="/images/ticket/business_pre.png" class="seat--2--${business.name}" onclick="selectSeat(2, 'b', '${business.name}');">
+										</c:when>
+										<c:otherwise>
+											<img alt="" src="/images/ticket/business_not.png" class="seat--2--${business.name}" onclick="selectSeat(2, 'b', '${business.name}');">
+										</c:otherwise>
+									</c:choose>
+									<%-- 좌석별 여백 --%>
+									<c:choose>
+										<c:when test="${b % 6 == 0}">
+											<div style="height: 53px;"></div>
+										</c:when>
+										<c:when test="${b % 2 == 0}">
+											<span style="margin: 37px;"> </span>
+										</c:when>
+										<c:when test="${b % 2 == 1}">
+											<span style="margin: 1px;"> </span>
+										</c:when>
+									</c:choose>
+									<c:set var="b" value="${b + 1}" />
+								</c:forEach>
+							</div>
+							<div class="b--blank--div"></div>
+						</c:if>
+	
+						<!-- 이코노미 좌석 -->
+						<div class="e--seat">
+							<c:set var="e" value="1" />
+							<c:forEach var="economy" items="${sch2EcList}">
+								<c:choose>
+									<c:when test="${ticketList.get(1).seatGrade.equals(\"이코노미\") == false}">
+										<img alt="" src="/images/ticket/economy_false.png" class="seat--2--${economy.name}" onclick="selectSeat(2, 'e', '${economy.name}');">
+									</c:when>
+									<c:when test="${economy.status == true}">
+										<img alt="" src="/images/ticket/economy_pre.png" class="seat--2--${economy.name}" onclick="selectSeat(2, 'e', '${economy.name}');">
+									</c:when>
+									<c:otherwise>
+										<img alt="" src="/images/ticket/economy_not.png" class="seat--2--${economy.name}" onclick="selectSeat(2, 'e', '${economy.name}');">
+									</c:otherwise>
+								</c:choose>
+	
+								<c:choose>
+									<c:when test="${e % 9 == 0}">
+										<div style="height: 25.5px;"></div>
+									</c:when>
+									<c:when test="${e % 3 == 0}">
+										<span style="margin: 25px;"> </span>
+									</c:when>
+								</c:choose>
+								<c:set var="e" value="${e + 1}" />
+							</c:forEach>
+						</div>
+					</div>
+				</div>
+			</div>
+		</c:if>
+		<!-- 오른쪽 -->
+		<div style="width: 100%; margin-left: 20px" class="d-flex flex-column">
+			<!-- 스케줄 정보 -->
+			<!-- 첫 번째 스케줄 -->
+			<div class="schedule--info" id="scheduleInfo1">
+				<div>
+					<ul class="info--title">
+						<li><span class="material-symbols-outlined">flight</span>
+						<li id="firstScheduleTitle">
+							<c:choose>
+								<c:when test="${ticketList.size() == 2}">
+									첫 번째 여정
+								</c:when>
+								<c:otherwise>
+									편도
+								</c:otherwise>
+							</c:choose>
+						</li>
+					</ul>
+					<div class="departure--destination--airport">
+						<ul>
+							<li>출발지
+							<li>${sch1Info.departureAirport}
+						</ul>
+						<span>▶</span>
+						<ul>
+							<li>도착지
+							<li>${sch1Info.destinationAirport}
+						</ul>
+					</div>
+					<p class="departure--destination--date">
+						${sch1Info.strDepartureDate} ~ ${sch1Info.strArrivalDate}
+					</p>
+					<p class="seat--grade">
+						${ticketList.get(0).seatGrade}					
+					</p>
+					<p class="seat--count">
+						성인 ${ticketList.get(0).adultCount}&nbsp;<span style="color:#585858">ㅣ</span>&nbsp;
+						소아 ${ticketList.get(0).childCount}&nbsp;<span style="color:#585858">ㅣ</span>&nbsp;
+						유아 ${ticketList.get(0).infantCount}
+					</p>
+				</div>
+			</div>
+			<!-- 두 번째 스케줄 -->
+			<c:if test="${ticketList.size() == 2}">
+				<div class="schedule--info" id="scheduleInfo2">
+					<div>
+						<ul class="info--title">
+							<li><span class="material-symbols-outlined">flight</span>
+							<li>두 번째 여정
+						</ul>
+						<div class="departure--destination--airport">
+							<ul>
+								<li>출발지
+								<li>${sch2Info.departureAirport}
+							</ul>
+							<span>▶</span>
+							<ul>
+								<li>도착지
+								<li>${sch2Info.destinationAirport}
+							</ul>
+						</div>
+						<p class="departure--destination--date">
+							${sch2Info.strDepartureDate} ~ ${sch2Info.strArrivalDate}
+						</p>
+						<p class="seat--grade">
+							${ticketList.get(1).seatGrade}					
+						</p>
+						<p class="seat--count">
+							성인 ${ticketList.get(1).adultCount}&nbsp;<span style="color:#585858">ㅣ</span>&nbsp;
+							소아 ${ticketList.get(1).childCount}&nbsp;<span style="color:#585858">ㅣ</span>&nbsp;
+							유아 ${ticketList.get(1).infantCount}
+						</p>
+					</div>
+				</div>
+			</c:if>
+				
+			<hr>
+			<!-- 선택된 좌석 정보 -->
+			<!-- 첫 번째 스케줄 -->
+			<div class="seat--info" id="seatInfo1">
+				<ul class="info--title">
+					<li><span class="material-symbols-outlined">airline_seat_recline_extra</span>
+					<li>선택된 좌석 정보 <span class="seat--count--span">(현재 <span id="seatCount1" class="seat--count--span">0</span>석)</span>
+				</ul>
+				<div class="seat--name--list"></div>
+			</div>
+			<div class="seat--info" id="seatInfo2">
+				<ul class="info--title">
+					<li><span class="material-symbols-outlined">airline_seat_recline_extra</span>
+					<li>선택된 좌석 정보 <span class="seat--count--span">(현재 <span id="seatCount2" class="seat--count--span">0</span>석)</span>
+				</ul>
+				<br>
+				<div class="seat--name--list"></div>
+			</div>
+			
+			<!-- 다음 페이지 or 선택 완료 버튼 -->
+			<div class="btn--div">
+				<button type="button" class="blue--btn--middle" id="nextSeatBtn">
+					<ul class="d-flex justify-content-center" style="margin: 0;">
+						<li style="margin-right: 4px;">다음
+						<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 25px; margin-top: 3px;">arrow_forward</span>
+					</ul>
+				</button>
+				<button type="button" class="blue--btn--middle" id="prevSeatBtn">
+					<ul class="d-flex justify-content-center" style="margin: 0;">
+						<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 25px; margin-top: 3px;">arrow_back</span>
+						<li style="margin-left: 4px;">이전
+					</ul>
+				</button>
+				<form action="/ticket/payment" method="get">
+					<input type="hidden" name="adultCount">
+					<input type="hidden" name="childCount">
+					<input type="hidden" name="infantCount">
+					<input type="hidden" name="scheduleId">
+					<input type="hidden" name="seatNames">
+					<input type="hidden" name="seatGrade">
+					<!-- 왕복일 때에만 -->
+					<c:if test="${ticketList.size() == 2}">
+						<input type="hidden" name="scheduleId2">
+						<input type="hidden" name="seatNames2">
+						<input type="hidden" name="seatGrade2">
+					</c:if>
+					
+					<button type="submit" class="blue--btn--middle" id="choiceCompleteBtn">
+						<ul class="d-flex justify-content-center" style="margin: 0;">
+							<li style="margin-right: 4px;">선택 완료
+							<li><span class="material-symbols-outlined material-symbols-outlined-white" style="font-size: 25px; margin-top: 3px;">done</span>
+						</ul>
+					</button>
+				</form>
+			</div>		
+		</div>
+	</div>
+
+</main>
+
+<script>
+	// 좌석 선택 완료 버튼 누르면 같이 보낼 데이터들
+	let adultCount = ${ticketList.get(0).adultCount};
+	let childCount = ${ticketList.get(0).childCount};
+	let infantCount = ${ticketList.get(0).infantCount};
+	let scheduleId1 = ${ticketList.get(0).scheduleId};
+	let seatNames1 = new Array();
+	let seatGrade1 = `${ticketList.get(0).seatGrade}`;
+
+	// 1번 스케줄에 운항하는 비행기
+	let airplaneId1 = ${ticketList.get(0).airplaneId};
+	// 스케줄별로 선택할 좌석 수
+	let totalSeatCount = ${totalSeatCount};
+	// 1번 스케줄에 현재 선택한 좌석 개수
+	let seatCount1 = 0;
+	// 여정 개수 (1 == 편도, 2 == 왕복)
+	let scheduleCount = ${ticketList.size()};
+	// 현재 여정 순서
+	let scheduleNumber = 1;
+	
+	// 예외 방지
+	let airplaneId2;
+	let scheduleId2;
+	let seatNames2;
+	let seatGrade2;
+	let seatCount2 = 0;
+</script>
+
+<!-- 왕복인 경우 -->	
+<c:if test="${ticketList.size() == 2}">
+	<script>
+		$("#nextSeatBtn").show();
+		$("#choiceCompleteBtn").hide();
+	
+		// 좌석 선택 완료 버튼 누르면 같이 보낼 데이터들
+		scheduleId2 = ${ticketList.get(1).scheduleId};
+		seatNames2 = new Array();
+		seatGrade2 = `${ticketList.get(1).seatGrade}`;
+		// 2번 스케줄에 운항하는 비행기
+		airplaneId2 = ${ticketList.get(1).airplaneId};
+		
+		// 2번 스케줄에 현재 선택한 좌석 개수
+		seatCount2 = 0;
+	</script>
+</c:if>
+
+<script src="/js/ticket.js"></script>
+<script src="/js/seat.js"></script>
+
+<input type="hidden" name="menuName" id="menuName" value="항공권 예약">
+
+<%@ include file="/WEB-INF/view/layout/footer.jsp"%>
+
+```
+</details>
+
+
+<details>
+<summary> 👉🏻 seat.js </summary>
+  
+```java
+	
+$(document).ready(function() {
+	
+	// 항공기별 좌석 여백 세팅
+	if (airplaneId1 == 1) {
+		$("#sch1Airplane .f--blank--div").css("height", "258px");
+		$("#sch1Airplane .b--blank--div").css("height", "263px");
+		$("#sch1Airplane .b--seat").css("margin-left", "89px");
+		$("#sch1Airplane .e--seat").css("margin-left", "80px");
+	} else if (airplaneId1 == 2) {
+		$("#sch1Airplane .top--blank--div").css("height", "580px");
+		$("#sch1Airplane .b--blank--div").css("height", "230px");
+	} else if (airplaneId1 == 3) {
+		$("#sch1Airplane .top--blank--div").css("height", "580px");
+		$("#sch1Airplane .b--blank--div").css("height", "247px");
+	} else {
+		$("#sch1Airplane .top--blank--div").css("height", "577px");
+	}
+	
+	if (airplaneId2 == 1) {
+		$("#sch2Airplane .f--blank--div").css("height", "258px");
+		$("#sch2Airplane .b--blank--div").css("height", "263px");
+		$("#sch2Airplane .b--seat").css("margin-left", "89px");
+		$("#sch2Airplane .e--seat").css("margin-left", "80px");
+	} else if (airplaneId2 == 2) {
+		$("#sch2Airplane .top--blank--div").css("height", "580px");
+		$("#sch2Airplane .b--blank--div").css("height", "230px");
+	} else if (airplaneId2 == 3) {
+		$("#sch2Airplane .top--blank--div").css("height", "580px");
+		$("#sch2Airplane .b--blank--div").css("height", "247px");
+	} else {
+		$("#sch2Airplane .top--blank--div").css("height", "577px");
+	}
+	
+	// (왕복 시에만 활성화) 다음 스케줄 좌석 선택으로
+	$("#nextSeatBtn").on("click", function() {
+		scheduleNumber = 2;
+		$("#sch1Airplane, #nextSeatBtn, #scheduleInfo1, #seatInfo1").hide();
+		$("#sch2Airplane, #choiceCompleteBtn, #scheduleInfo2, #seatInfo2, #prevSeatBtn").show();
+	});
+	
+	// (왕복 시에만 활성화) 이전 스케줄 좌석 선택으로
+	$("#prevSeatBtn").on("click", function() {
+		scheduleNumber = 1;
+		$("#sch1Airplane, #nextSeatBtn, #scheduleInfo1, #seatInfo1").show();
+		$("#sch2Airplane, #choiceCompleteBtn, #scheduleInfo2, #seatInfo2, #prevSeatBtn").hide();
+	});
+	
+	// 좌석 선택 완료 버튼
+	$("#choiceCompleteBtn").on("click", function() {
+		if (scheduleCount == 2) {
+			if (seatCount1 != totalSeatCount || seatCount2 != totalSeatCount) {
+				alert("선택되지 않은 좌석이 존재합니다.");
+				return false;
+			}
+		} else {
+			if (seatCount1 != totalSeatCount) {
+				alert("선택되지 않은 좌석이 존재합니다.");
+				return false;
+			}
+		}
+		
+		// 좌석 정보 정렬
+		seatNames1.sort();
+		
+		// 데이터 넘기기
+		$(`input[name="adultCount"]`).val(adultCount);
+		$(`input[name="childCount"]`).val(childCount);
+		$(`input[name="infantCount"]`).val(infantCount);
+		
+		$(`input[name="scheduleId"]`).val(scheduleId1);
+		$(`input[name="seatNames"]`).val(seatNames1);
+		$(`input[name="seatGrade"]`).val(seatGrade1);
+		
+		// 왕복일 때에만
+		if (scheduleCount == 2) {
+			// 좌석 정보 정렬
+			seatNames2.sort();
+			$(`input[name="scheduleId2"]`).val(scheduleId2);
+			$(`input[name="seatNames2"]`).val(seatNames2);
+			$(`input[name="seatGrade2"]`).val(seatGrade2);
+		}
+		
+	});
+});
+
+// 좌석 선택
+function selectSeat(sch, type, seatName) {
+	
+	if (type == 'e') {
+		// 선택
+		if ($(`.seat--${sch}--${seatName}`).attr("src") == "/images/ticket/economy_not.png") {
+			if (sch == 1 && seatCount1 < totalSeatCount) {
+				seatNames1.push(seatName);
+				seatCount1 ++;
+			} else if (sch == 2 && seatCount2 < totalSeatCount) {
+				seatNames2.push(seatName);
+				seatCount2 ++;
+			} else {
+				return;
+			}
+			$(`.seat--${sch}--${seatName}`).attr("src", "/images/ticket/economy_sel.png");
+			showSeatInfo(seatName, "이코노미");
+		
+		// 선택 취소
+		} else if ($(`.seat--${sch}--${seatName}`).attr("src") == "/images/ticket/economy_sel.png") {
+			if (sch == 1) {
+				seatNames1 = seatNames1.filter((n) => n != (seatName));
+				seatCount1 --;
+			} else {
+				seatNames2 = seatNames2.filter((n) => n != (seatName));
+				seatCount2 --;
+			} 
+			$(`.seat--${sch}--${seatName}`).attr("src", "/images/ticket/economy_not.png");
+			$(`#${sch}ul${seatName}`).remove();
+			
+		}
+		
+	// 비즈니스 좌석이라면
+	} else if (type == 'b') {
+		
+		// 선택
+		if ($(`.seat--${sch}--${seatName}`).attr("src") == "/images/ticket/business_not.png") {
+			if (sch == 1 && seatCount1 < totalSeatCount) {
+				seatNames1.push(seatName);
+				seatCount1 ++;
+			} else if (sch == 2 && seatCount2 < totalSeatCount) {
+				seatNames2.push(seatName);
+				seatCount2 ++;
+			} else {
+				return;
+			}
+			$(`.seat--${sch}--${seatName}`).attr("src", "/images/ticket/business_sel.png");
+			showSeatInfo(seatName, "비즈니스");
+			
+		// 선택 취소
+		} else if ($(`.seat--${sch}--${seatName}`).attr("src") == "/images/ticket/business_sel.png") {
+			if (sch == 1) {
+				seatNames1 = seatNames1.filter((n) => n != (seatName));
+				seatCount1 --;
+			} else {
+				seatNames2 = seatNames2.filter((n) => n != (seatName));
+				seatCount2 --;
+			}
+			$(`.seat--${sch}--${seatName}`).attr("src", "/images/ticket/business_not.png");
+			$(`#${sch}ul${seatName}`).remove();
+			
+		}
+		
+	// 퍼스트 좌석이라면
+	} else if (type == 'f') {
+		
+		// 선택 (r)
+		if ($(`.seat--${sch}--${seatName}`).attr("src") == "/images/ticket/first_r_not.png") {
+			if (sch == 1 && seatCount1 < totalSeatCount) {
+				seatNames1.push(seatName);
+				seatCount1 ++;
+			} else if (sch == 2 && seatCount2 < totalSeatCount) {
+				seatNames2.push(seatName);
+				seatCount2 ++;
+			} else {
+				return;
+			}
+			$(`.seat--${sch}--${seatName}`).attr("src", "/images/ticket/first_r_sel.png");
+			showSeatInfo(seatName, "퍼스트");
+			
+		// 선택 취소 (r)
+		} else if ($(`.seat--${sch}--${seatName}`).attr("src") == "/images/ticket/first_r_sel.png") {
+			if (sch == 1) {
+				seatNames1 = seatNames1.filter((n) => n != (seatName));
+				seatCount1 --;	
+			} else {
+				seatNames2 = seatNames2.filter((n) => n != (seatName));
+				seatCount2 --;	
+			}
+			$(`.seat--${sch}--${seatName}`).attr("src", "/images/ticket/first_r_not.png");
+			$(`#${sch}ul${seatName}`).remove();
+			
+		// 선택 (l)
+		} else if ($(`.seat--${sch}--${seatName}`).attr("src") == "/images/ticket/first_l_not.png") {
+			if (sch == 1 && seatCount1 < totalSeatCount) {
+				seatNames1.push(seatName);
+				seatCount1 ++;
+			} else if (sch == 2 && seatCount2 < totalSeatCount) {
+				seatNames2.push(seatName);
+				seatCount2 ++;
+			} else {
+				return;
+			}
+			$(`.seat--${sch}--${seatName}`).attr("src", "/images/ticket/first_l_sel.png");
+			showSeatInfo(seatName, "퍼스트");
+			
+		// 선택 취소 (l)
+		} else if ($(`.seat--${sch}--${seatName}`).attr("src") == "/images/ticket/first_l_sel.png") {
+			if (sch == 1) {
+				seatNames1 = seatNames1.filter((n) => n != (seatName));
+				seatCount1 --;
+			} else {
+				seatNames2 = seatNames2.filter((n) => n != (seatName));
+				seatCount2 --;
+			}
+			$(`.seat--${sch}--${seatName}`).attr("src", "/images/ticket/first_l_not.png");
+			$(`#${sch}ul${seatName}`).remove();
+			
+		}
+	}
+	$("#seatCount1").text(seatCount1);
+	$("#seatCount2").text(seatCount2);
+}
+
+// 선택된 좌석 정보 보이게
+function showSeatInfo(seatName, seatGrade) {
+	let newUl = $(`<ul class="seat--ul">`);
+	newUl.attr("id", `${scheduleNumber}ul${seatName}`);
+	newUl.append(`<li><div>좌석번호 : ${seatName}</div><button class="close--button" id="close--${scheduleNumber}--${seatName}">
+					<span class="material-symbols-outlined">close</span></button></li>`);
+	
+	newUl.append(`<li>좌석등급 : ${seatGrade}</li>`);
+	$(`#seatInfo${scheduleNumber} .seat--name--list`).append(newUl);
+	
+	$(`#close--${scheduleNumber}--${seatName}`).on("click", function() {
+		$(`.seat--${scheduleNumber}--${seatName}`).click();
+	});
+}
 ```
 </details>
 
