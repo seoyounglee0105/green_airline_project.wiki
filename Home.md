@@ -639,9 +639,16 @@
 <br>
 
 ### 3️⃣ 아이디 / 비밀번호 찾기
-💬 *네이버 
+💬 *네이버 이메일 SMTP 프로토콜을 이용한 비밀번호 변경 기능*
 
-이메일 SMTP 프로토콜을 이용한 비밀번호 변경 기능*
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>사용자 정보를 이용해 아이디 찾기 </li>
+    <li>이메일 입력 후 발송된 인증 코드와 입력한 인증 코드가 같으면 비밀번호 변경 가능 </li>
+</ul>
+</details>
 
 <table border="0" >
     <tr>
@@ -862,9 +869,18 @@ public class UserApiController {
 
 <br>
 
-### 4️⃣ 항공권 예약 / 날짜 선택
-💬 *ajax를 이용하여 출발지 / 도착지 선택이 가능합니다. ( 나이 계산기 기능 추가 )*
+### 4️⃣ 항공권 예약
+💬 *날짜 / 좌석 선택*
 
+<details>
+<summary> 👉🏻 Contents  </summary>
+<ul>
+    <li>출발지 / 도착지 선택 기능(ajax 통신) </li>
+    <li>나이 계산기 </li>
+    <li>스케줄 운항에 따라 항공기 종류와 좌석 배치가 다르게 출력 되도록 설계 </li>
+    <li>이미 예약된 좌석은 선택 불가능 </li>
+</ul>
+</details>
 
 <table border="0" >
     <tr>
@@ -873,8 +889,11 @@ public class UserApiController {
         <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/87c8175b-a23d-4441-bcd5-d7d3f798f5be"> </img></td>
          <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/accd2562-5406-4240-bcaf-e5118ad2028e"> </img></td>
    </tr>
+   <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/bcfe2aa3-8ff3-4703-b6a3-3af78eb1514a"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/aa2db3e8-c960-49d3-8a0d-8386521b9e34"> </img></td>
+   </tr>
 </table>
-
 
 <details>
 <summary> 👉🏻selectSchedule.jsp  </summary>
@@ -2961,9 +2980,19 @@ function showSeatInfo(seatName, seatGrade) {
 </details>
 
 <br>
+<br>
 
-### 5️⃣ 항공권 예약 - 결제
-💬 *카카오 페이로 결제 가능, 선택한 티켓의 옵션과 좌석 정보 조회*
+### 💬 *항공권 예약 - 결제*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>선택한 티켓 옵션과 좌석 번호 조회 </li>
+    <li>탑승객 정보 입력 </li>
+    <li>결제 요청 시 예약 내역, 탑승객 정보, 예약 좌석 내역, 결제 내역 데이터 추가 </li>
+</ul>
+</details>
 
 <table border="0" >
     <tr>
@@ -4218,8 +4247,37 @@ $(document).ready(function() {
 
 <br>
 
-### 6️⃣ 항공권 예약 - 환불
-💬 *출발 일자 기준으로 해당 티켓의 일수와 국제선, 국내선 여부를 확인하고 성인 1인 기준 환불 수수료 발생*
+### 💬 *coolSMS API, 구매 내역*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>항공권 구매 내역 결제 완료, 환불 처리 </li>
+    <li>출발 일자가 현재 일자 이후 이면 '환불 신청' 버튼 출력 </li>
+</ul>
+</details>
+
+<table border="0" >
+    <tr>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/c07e1aa4-383e-4707-9f96-c3260d0ce69f"> </img></td>
+        <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/ffeb6575-0054-48c0-a6a2-c3f7df6df38f"> </img></td>
+   </tr>
+</table>
+
+
+<br>
+
+### 💬 *항공권 예약 - 환불*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>출발 일자 기준으로 해당 티켓의 일 수와 국제선, 국내선 여부를 확인하고 성인 1인 기준
+환불 수수료가 정해짐 </li>
+</ul>
+</details>
 
 <table border="0" >
     <tr>
@@ -4327,8 +4385,18 @@ $(document).ready(function() {
 
 <br>
 
-### 7️⃣ 기내 서비스
+### 5️⃣ 기내 서비스
 💬 *운항 시간 및 노선에 따른 기내 서비스 조회*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>모달창으로 출발지 / 도착지 선택 기능(ajax 통신) </li>
+    <li>select 박스 클릭시 ajax 통신 </li>
+    <li>기내식 선택 후 최대 수량으로 제한 기능 </li>
+</ul>
+</details>
 
 <table border="0" >
     <tr>
@@ -5410,12 +5478,23 @@ function changeValue() {
 ```
 </details>
 
-- 모달창으로 출발지 / 도착지 선택 가능
 
 <br>
 
-### 8️⃣ 여행일지
+### 6️⃣ 여행일지
 💬 *인기 게시글 상단 4개 표시(조회수, 좋아요 순 알고리즘)*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>페이징 처리 </li>
+    <li>모달창을 이용한 게시물 상세보기 </li>
+    <li>구글 맵 API 기능 </li>
+    <li>조회수 중복 방지, 로그인 시에만 좋아요 기능 </li>
+    <li>글을 작성한 유저만 수정, 삭제 가능 </li>
+</ul>
+</details>
 
 <table border="0" >
     <tr>
@@ -5986,13 +6065,20 @@ $(document).ready(function() {
 ```
 </details>
 
-- 구글 맵 API 사용
-- 선택한 나라의 공항 조회
-- 조회 시 마커 생성 및 위치 정보 표시
-
 <br>
-### 9️⃣ 마일리지 샵
-💬 *마일리지 높은 순 / 낮은 순 정렬, 검색 기능, 기프티콘 유효 기간은 1년으로 설정*
+### 7️⃣ 마일리지 샵
+💬 *마일리지 높은 순 / 낮은 순 정렬*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>브랜드와 이름으로 검색 가능 </li>
+    <li>페이징 처리 </li>
+    <li>옵션 선택 시 수량과 총 금액 출력(ajax 통신) </li>
+    <li>기프티콘 유효기간은 1년으로 설정 </li>
+</ul>
+</details>
 
 <table border="0" >
     <tr>
@@ -7031,7 +7117,19 @@ $(document).ready(function() {
 
 ```
 </details>
+
+<br>
+
 💬 *마일리지 샵 - email SMTP*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>구매 성공하면 email SMTP로 기프티콘 이미지 전송 </li>
+</ul>
+</details>
+
 <table border="0" >
     <tr>
         <td>    <img width="400" src="https://github.com/seoyounglee0105/green_airline_project/assets/124985978/10490911-e60a-4509-be68-eb94228ebd48"> </img></td>
@@ -7039,9 +7137,18 @@ $(document).ready(function() {
    </tr>
 </table>
 
-- 구매 성공 시 email SMTP로 기프티콘 이미지 전송
+<br>
 
 💬 *마일리지 샵 - 마일리지 조회 페이지*
+
+<details>
+<summary> 👉🏻 Contents  </summary>
+
+<ul>
+    <li>기간 별로 선택하여 적립 / 사용 / 소멸 마일리지 조회 </li>
+    <li>구매 내역 / 취소 내역 기간 별로 마일리지 샵 구매 내역 조회 </li>
+</ul>
+</details>
 
 <table border="0" >
     <tr>
@@ -7049,10 +7156,7 @@ $(document).ready(function() {
    </tr>
 </table>
 
-- 기간 별로 선택하여 적립 / 사용 / 소멸 마일리지 조회
-- 구매 내역 / 취소 내역 기간 별로 마일리지 샵 구매 내역 조회
-
-
+<br>
 
 
 ## 🚀 합성 이미지
